@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IPO GMP Tracker</title>
+<meta name="claude:search" content="Dashboard of current Indian IPOs with grey market premium (GMP), price band, lot size, subscription and dates. Tap an IPO for details, save favourites, and use the planner to split a balance across several IPOs. Works like an IPO GMP tracker or listing-gain calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0d;--card:#121316;--card2:#17181c;--ink:#ffffff;--mute:#8b8e96;--line:#212328;--acc:#c411d3;--acc2:#1c1e23;--up:#3dbb6a;--dn:#ff6b6b;--warn:#e6b04a;--chip:#0d2a17;--pill:#2a2d35;--ic:#26282d;--icon:#9a9da4;--btnink:#fff;--f:"Sora","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f3f6;--card:#ffffff;--card2:#f7f8fb;--ink:#14151a;--mute:#6b6f7a;--line:#e1e3e9;--acc:#b00fc0;--acc2:#f0f1f5;--up:#0f9a4e;--dn:#d03a3a;--warn:#b7791f;--chip:#e3f5ea;--pill:#e7e9ef;--ic:#e4e6ec;--icon:#6b6f7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible){outline:none}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px)}
+.app>header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;max-width:1100px;width:100%;margin:0 auto}
+h1{font-size:30px;font-weight:700;margin:0;letter-spacing:-.5px;line-height:1.1}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.btn{background:var(--pill);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.p{background:var(--acc);color:#fff}
+.ib{width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--pill);border:0;border-radius:50%;cursor:pointer;color:var(--ink)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,.ib:focus-visible,.star:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#pager::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+.pc{max-width:1100px;margin:0 auto;padding:6px 20px 28px}
+.tabs{display:flex;justify-content:center;gap:14px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-user-select:none;user-select:none;background:none;border:0;cursor:pointer;color:var(--mute);font-size:11px;font-weight:500;padding:0}
+.tab .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--ic);color:var(--icon);transition:background .18s,color .18s}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600}
+.tab[aria-selected=true] .ic{background:#3a3c42;color:#fff}
+:root[data-theme=light] .tab[aria-selected=true] .ic{background:#cfd2da;color:#14151a}
+.bar{display:flex;align-items:center;gap:0;margin:0 -20px 14px;padding:2px 20px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.bar::-webkit-scrollbar{display:none}
+.bar .chip{flex:none;white-space:nowrap}
+.grp{display:flex;align-items:center;flex:none;margin-right:10px}
+.bar .chip.cur{background:var(--card)}
+.cw{flex:none;overflow:hidden}
+.cur{position:relative;z-index:2}
+.opts{display:flex;overflow:hidden;width:0;visibility:hidden}
+.grp.open .opts{width:auto;visibility:visible}
+.oi{display:flex;padding-left:10px;width:max-content}
+.oi .chip{flex:none;margin-right:10px}
+.oi .chip:last-child{margin-right:0}
+.fb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fbin .2s ease-out}
+.fs{width:min(460px,100%);background:var(--card);border-radius:28px 28px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:fsup .3s cubic-bezier(.2,.8,.2,1)}
+.fs .grab{display:block;width:40px;height:4px;border-radius:4px;background:var(--mute);opacity:.5;margin:0 auto 14px}
+.fs h3{margin:0 4px 8px;font-size:15px;font-weight:600;color:var(--mute)}
+.fo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;font-weight:500;padding:15px 12px;border-radius:18px;cursor:pointer;text-align:left}
+.fo.on{background:var(--pill);font-weight:600}
+.fo:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@keyframes fsup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fbin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fs,.fb{animation:none}}
+.sep{flex:none;width:0;height:28px;margin:0;background:var(--mute);opacity:0;border-radius:2px;transition:width .34s cubic-bezier(.2,.8,.2,1),margin .34s cubic-bezier(.2,.8,.2,1),opacity .34s}
+.bar.has-open .sep{width:2px;margin:0 10px 0 0;opacity:.5}
+@media(prefers-reduced-motion:reduce){.sep{transition:none}}
+.f input,.f select{background:transparent;border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:28px;padding:22px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-weight:600;font-size:17px}
+.wt{display:inline-block;font-size:12px;font-weight:600;line-height:1;background:var(--pill);color:var(--ink);border-radius:999px;padding:4px 9px;margin-left:4px;vertical-align:1px}
+.wt.hot{background:#ff6b6b26;color:#ff6b6b}
+.wt.soon{background:#e0a10026;color:#e0a100}
+.wt.ok{background:#3dbb6a26;color:#3dbb6a}
+.wt.no{background:#ff6b6b26;color:#ff6b6b}
+.wt.ap{background:#4d8cff26;color:#4d8cff}
+.mine{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips2 .chip{padding:10px 16px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:600;background:var(--chip);border-radius:999px;padding:3px 10px;margin-left:8px;color:var(--up);vertical-align:middle}
+.star{background:none;border:0;cursor:pointer;color:var(--mute);padding:4px;display:grid;place-items:center}
+.star.on{color:#e0a100}
+.gmp{display:flex;align-items:flex-end;justify-content:space-between;margin:16px 0 14px}
+.gmp b{font-size:38px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mute)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;font-size:14px;font-weight:500}
+.kv span{color:var(--mute);display:block;font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.kv>div{font-size:17px;font-weight:600}
+.sub{display:flex;gap:8px;margin-top:16px;font-size:12px;color:var(--mute)}
+.sub div{flex:1;background:var(--pill);border-radius:20px;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.sub b{display:block;font-size:16px;color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;margin-top:2px}
+.pnl{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-bottom:14px}
+.f{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.f label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:6px}
+.f input[type=number]{width:140px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.sc{overflow-x:auto}
+.note{font-size:12.5px;color:var(--mute)}
+.warn{color:var(--warn)}
+.sum{display:flex;flex-wrap:wrap;gap:28px;margin:18px 4px}
+.sum span{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.sum b{font-size:28px;font-weight:700;letter-spacing:-.5px;display:block;font-variant-numeric:tabular-nums;margin-top:2px}
+.empty{padding:48px 10px;text-align:center;color:var(--mute)}
+textarea{width:100%;min-height:220px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:2px 24px}
+.row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:none;border:0;border-radius:20px;padding:14px 0;cursor:pointer;font-family:inherit;color:var(--ink)}
+.row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:600}
+.mid{flex:1;min-width:0}
+.mid .nm{font-size:17px;font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .note{display:block;font-size:14px}
+.rr{text-align:right;flex:none}
+.rr b{font-size:19px;font-weight:500;display:block;font-variant-numeric:tabular-nums}
+.lnk{background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left;font-weight:600;font-family:inherit;text-decoration:underline;text-decoration-color:var(--mute)}
+.bd{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--bg);width:min(460px,100%);max-height:90vh;overflow:auto;border-radius:32px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet .x{display:block;margin:0 0 10px auto}
+body.lock{overflow:hidden}
+@media(max-width:600px){.bd{align-items:flex-end;padding:0}.sheet{border-radius:32px 32px 0 0}}
+.rw{display:flex;align-items:center;gap:8px}.rw .row{flex:1;min-width:0}
+.ok{flex:none;background:var(--acc);color:#fff}
+.tst{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 20px;font-weight:600;white-space:nowrap}
+.tst button{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.btn:disabled,.ib:disabled{opacity:.4;cursor:default}
+.dr{animation:dn .9s cubic-bezier(.2,.8,.2,1) both}@keyframes dn{from{stroke-dasharray:.01 var(--c)}}@media(prefers-reduced-motion:reduce){.dr{animation:none}}
+.ed{position:fixed;inset:0;z-index:40;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+.edw{max-width:480px;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+.edh{display:flex;align-items:center;justify-content:space-between}
+.edt{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--pill);border-color:var(--mute)}
+.amt{flex:1;display:grid;place-items:center;font-size:68px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;word-break:break-all;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,1fr)}
+.pad button{background:none;border:0;height:68px;font:600 28px var(--f);color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:20px}
+.pad button:active{background:var(--pill)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.acts .btn{padding:20px;font-size:18px}
+.mg{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
+.mg.enter{animation:mgin .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes mgin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mg.enter{animation:none}}
+.mgw{max-width:560px;margin:0 auto;padding:12px 20px calc(32px + env(safe-area-inset-bottom,0px))}
+.mgh{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.mgt{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:8px 0 20px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{display:flex;flex-direction:column;gap:24px;text-align:left;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:28px;padding:20px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tile b{display:block;font-size:18px;font-weight:700}
+.tile small{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:2px}
+.ci{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sec{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:30px 0 6px}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:block}
+.mrow{display:flex;align-items:center;gap:18px;width:100%;background:none;border:0;padding:16px 0;font:500 19px var(--f);color:var(--ink);cursor:pointer;text-align:left}
+.mrow svg{flex:none;color:var(--icon)}
+.mrow .v{margin-left:auto;font-size:15px;color:var(--mute);font-weight:400}
+.big{font-size:44px;font-weight:700;letter-spacing:-1.5px;display:block;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.fld input{width:100%;background:transparent;border:2px solid var(--line);border-radius:18px;padding:14px 16px;font:500 17px var(--f);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mg .btn.w{width:100%;padding:16px}
+.mini{width:40px;height:40px}
+footer{margin-top:24px;font-size:12px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1><span id="ttl">Open</span><small id="upd"></small></h1>
+  <button class="ib" data-mg="open" aria-label="Manage: profit tracker, import, export and settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+</header>
+<main id="pager"></main>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+</div>
+<div id="modal"></div>
+<div id="fsh"></div>
+<div id="setup"></div>
+<div id="edit"></div><div id="aps"></div><div id="tst"></div>
+<div id="mgr"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const fmtISO=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const off=o=>{const d=new Date();d.setDate(d.getDate()+o);return fmtISO(d)};
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const star=on=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.6l6.1-.8z"/></svg>`;
+const dShort=s=>new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return fmtISO(d)};
+
+/* ---------- built-in snapshot (17 Dec 2026). A data.json next to this file overrides it ---------- */
+function sample(){
+  return [{"n": "Anjali Labtech", "t": "Main", "lo": 512, "hi": 539, "lot": 27, "size": 1100, "open": "2026-12-18", "close": "2026-12-22", "allot": "2026-12-23", "list": "2026-12-28", "gmp": 303, "hist": [], "sub": null}, {"n": "Carlsberg India", "t": "Main", "lo": 404, "hi": 425, "lot": 35, "size": 3672.8, "open": "2026-12-17", "close": "2026-12-21", "allot": "2026-12-22", "list": "2026-12-24", "gmp": 90, "hist": [], "sub": null}, {"n": "Silverton Industries", "t": "Main", "lo": 68, "hi": 72, "lot": 208, "size": 425, "open": "2026-12-16", "close": "2026-12-18", "allot": "2026-12-21", "list": "2026-12-23", "gmp": 6, "hist": [], "sub": {"r": null, "q": null, "n": null, "t": 1.09}}, {"n": "Ujin Pharma", "t": "Main", "lo": 145, "hi": 153, "lot": 90, "size": 293.02, "open": "2026-12-17", "close": "2026-12-21", "allot": "2026-12-22", "list": "2026-12-24", "gmp": 5, "hist": [], "sub": null, "note": "Dates estimated."}, {"n": "APPL Containers", "t": "Main", "lo": 774, "hi": 819, "lot": 18, "size": 306.72, "open": "2026-12-17", "close": "2026-12-21", "allot": "2026-12-22", "list": "2026-12-24", "gmp": 26, "hist": [], "sub": null}, {"n": "Svatantra Microfin", "t": "Main", "lo": 104, "hi": 110, "lot": 136, "size": 2115, "open": "2026-12-16", "close": "2026-12-18", "allot": "2026-12-21", "list": "2026-12-23", "gmp": 1, "hist": [0, 8, 5, 4, 3, 1], "sub": null, "note": "GMP varies by source."}, {"n": "Hotel Polo Towers", "t": "Main", "lo": 255, "hi": 268, "lot": 55, "size": 418, "open": "2026-12-17", "close": "2026-12-21", "allot": "2026-12-22", "list": "2026-12-24", "gmp": 0, "hist": [], "sub": null, "note": "Dates estimated."}, {"n": "Atomberg Technologies", "t": "Main", "lo": 120, "hi": 127, "lot": 118, "size": 1329.57, "open": "2026-12-11", "close": "2026-12-15", "allot": "2026-12-16", "list": "2026-12-18", "gmp": 49, "hist": [25.5, 29, 40, 48, 49], "sub": {"r": 82.54, "q": 143.64, "n": 146.42, "t": 132.64}}, {"n": "InCred Holdings", "t": "Main", "lo": 123, "hi": 130, "lot": null, "size": 1494.05, "open": "2026-12-09", "close": "2026-12-11", "allot": "2026-12-14", "list": "2026-12-16", "gmp": -3, "hist": [], "sub": null, "listPrice": 129.8}, {"n": "Veritas Finance", "t": "Main", "lo": 333, "hi": 351, "lot": null, "size": 1183.57, "open": "2026-12-09", "close": "2026-12-11", "allot": "2026-12-14", "list": "2026-12-16", "gmp": 0, "hist": [], "sub": null, "listPrice": 325}, {"n": "Harit Industries", "t": "SME", "lo": 114, "hi": 120, "lot": 2400, "size": 70, "open": "2026-12-17", "close": "2026-12-21", "allot": "2026-12-22", "list": "2026-12-24", "gmp": 0, "hist": [], "sub": null, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Dasra Healthcare", "t": "SME", "lo": 184, "hi": 194, "lot": 1200, "size": 72.75, "open": "2026-12-15", "close": "2026-12-17", "allot": "2026-12-18", "list": "2026-12-22", "gmp": 35, "hist": [], "sub": {"r": null, "q": null, "n": null, "t": 0.45}, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Alps Digital Devices", "t": "SME", "lo": 112, "hi": 118, "lot": 2400, "size": 56.75, "open": "2026-12-15", "close": "2026-12-17", "allot": "2026-12-18", "list": "2026-12-22", "gmp": 0, "hist": [], "sub": {"r": null, "q": null, "n": null, "t": 1.54}, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Meta Tech Ventures", "t": "SME", "lo": 77, "hi": 77, "lot": 3200, "size": 16.18, "open": "2026-12-15", "close": "2026-12-17", "allot": "2026-12-18", "list": "2026-12-22", "gmp": 8, "hist": [], "sub": {"r": null, "q": null, "n": null, "t": 3.13}, "note": "Fixed price issue. SME: lot is the minimum application (2 lots)."}, {"n": "Paptech Corp", "t": "SME", "lo": 95, "hi": 100, "lot": 2400, "size": 39.96, "open": "2026-12-15", "close": "2026-12-17", "allot": "2026-12-18", "list": "2026-12-22", "gmp": 0, "hist": [], "sub": {"r": null, "q": null, "n": null, "t": 1.17}, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Govindah Nutrition", "t": "SME", "lo": 178, "hi": 178, "lot": null, "size": 0, "open": "2026-12-11", "close": "2026-12-15", "allot": "2026-12-16", "list": "2026-12-18", "gmp": 1, "hist": [], "sub": null, "note": "Dates estimated."}, {"n": "Oravel Stays (Oyo)", "t": "Main", "lo": 13, "hi": 13, "lot": null, "size": 0, "open": "2026-12-11", "close": "2026-12-15", "allot": "2026-12-16", "list": "2026-12-18", "gmp": 0, "hist": [], "sub": null, "note": "Dates estimated. Price as listed on IPO Watch."}, {"n": "Apar Advertisers", "t": "SME", "lo": 71, "hi": 75, "lot": 3200, "size": 18.74, "open": "2026-12-18", "close": "2026-12-22", "allot": "2026-12-23", "list": "2026-12-28", "gmp": 0, "hist": [], "sub": null, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "NDR InvIT Trust", "t": "Main", "lo": 144, "hi": 145, "lot": 103, "size": 0, "open": "2026-12-18", "close": "2026-12-22", "allot": "2026-12-23", "list": "2026-12-28", "gmp": 0, "hist": [], "sub": null, "note": "InvIT. Dates estimated."}, {"n": "Ecofuel Systems", "t": "SME", "lo": 102, "hi": 108, "lot": 2400, "size": 64.83, "open": "2026-12-21", "close": "2026-12-23", "allot": "2026-12-24", "list": "2026-12-29", "gmp": 0, "hist": [], "sub": null, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Neptune Holidays", "t": "SME", "lo": 68, "hi": 72, "lot": 3200, "size": 33.18, "open": "2026-12-21", "close": "2026-12-23", "allot": "2026-12-24", "list": "2026-12-29", "gmp": 0, "hist": [], "sub": null, "note": "SME: lot is the minimum application (2 lots)."}, {"n": "Transline Technologies", "t": "Main", "lo": 265, "hi": 280, "lot": 53, "size": 0, "open": "2026-12-21", "close": "2026-12-23", "allot": "2026-12-24", "list": "2026-12-29", "gmp": 7, "hist": [], "sub": null, "note": "Dates estimated."}, {"n": "Sagar Defence Engineering", "t": "Main", "lo": 92, "hi": 98, "lot": 152, "size": 0, "open": "2026-12-22", "close": "2026-12-24", "allot": "2026-12-28", "list": "2026-12-30", "gmp": 27, "hist": [], "sub": null, "note": "Dates estimated."}, {"n": "Maharaja Polyfab", "t": "SME", "lo": 84, "hi": 84, "lot": 3200, "size": 47.47, "open": "2026-12-22", "close": "2026-12-24", "allot": "2026-12-28", "list": "2026-12-30", "gmp": 0, "hist": [], "sub": null, "note": "Fixed price issue. SME: lot is the minimum application (2 lots)."}, {"n": "Krishna Buildspace", "t": "Main", "lo": 129, "hi": 136, "lot": null, "size": 0, "open": "2026-12-22", "close": "2026-12-24", "allot": "2026-12-28", "list": "2026-12-30", "gmp": 0, "hist": [], "sub": null, "note": "Lot size not announced yet."}, {"n": "Supreet Chemicals", "t": "Main", "lo": 134, "hi": 142, "lot": null, "size": 0, "open": "2026-12-22", "close": "2026-12-24", "allot": "2026-12-28", "list": "2026-12-30", "gmp": 0, "hist": [], "sub": null, "note": "Dates estimated. Lot size not announced yet."}];
+}
+
+function avatar(i,name,col){return`<span class="av" style="background:${col}26;color:${col}" aria-hidden="true">${esc(name.trim()[0]||"")}</span>`}
+
+/* ---------- state ---------- */
+let data=sample(), usingSample=true, updated="Snapshot", ts="2026-12-17T07:00:00Z", lastFetch=0, sig="";
+let tab="Open", adminOpen=false, openN=null;
+let S={theme:"",watch:[],bal:100000,acc:1,mode:"Balanced",unsel:[],ov:{},me:{name:"",type:"Retail"},app:{}};
+let q="",type="All",sort="gmp",saved=false;
+try{const x=JSON.parse(localStorage.getItem("ipoDash")||"null");if(x)S={...S,...x}}catch(e){}
+S.acc=Math.max(1,Math.min(5,+S.acc||1));
+if(!Array.isArray(S.log))S.log=[];
+if(!Array.isArray(S.watch))S.watch=[];
+if(S.balSet===undefined)S.balSet=S.bal!==100000;
+if(!S.me||typeof S.me!=="object")S.me={name:"",type:"Retail"};
+if(!S.app||typeof S.app!=="object")S.app={};
+if(Array.isArray(S.ipos)&&S.ipos.length){data=S.ipos;usingSample=false}
+const save=()=>{try{localStorage.setItem("ipoDash",JSON.stringify(S))}catch(e){}};
+const applyTheme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme};
+
+function load(raw){
+  const arr=Array.isArray(raw)?raw:raw.ipos;
+  if(!Array.isArray(arr))throw new Error("Expected a list of IPOs or {updated, ipos:[...]}");
+  data=arr;updated=raw.updated?("Data updated "+raw.updated):"Data loaded";ts=raw.ts||null;usingSample=false;reconcile();save();
+}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function head(){const el=$("#upd");if(!el)return;el.className="";let t="Updated";
+  if(ts){const age=Date.now()-new Date(ts);t+=" "+ago(new Date(ts));if(age>864e5){el.className="warn";t+=" · old"}}
+  el.textContent=t}
+/* Where the app loads fresh data from. "data.json" = the file next to this page. */
+const DATA_URL="data.json";
+function refresh(){
+  return fetch(DATA_URL+(DATA_URL.includes("?")?"&":"?")+"v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+    lastFetch=Date.now();
+    const x=JSON.stringify(d);
+    if(x!==sig&&!adminOpen){sig=x;load(d);const a=document.activeElement;
+      if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))head();else render()}
+    else head()}).catch(()=>{})}
+refresh();
+setInterval(refresh,300000);setInterval(head,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastFetch>60000)refresh()});
+
+/* ---------- derived values ---------- */
+const today=()=>fmtISO(new Date());
+function status(i){const t=today();
+  if(i.list<=t)return"Listed";
+  if(t<i.open)return"Upcoming";
+  if(t<=i.close)return"Open";
+  return"Closed"}
+const calc=i=>{
+  const cost=i.lot?i.lot*i.hi:null, pct=i.hi?i.gmp/i.hi*100:0;
+  const r=i.sub&&i.sub.r!=null?i.sub.r:null;
+  const chance=r==null?.5:(r>1?1/r:1);
+  return{cost,pct,est:i.hi+i.gmp,perLot:i.lot?i.gmp*i.lot:null,r,chance,exp:i.gmp*i.lot*chance,
+    end:addDays(i.allot,1)}};
+
+/* ---------- money ledger ----------
+   S.bal is the starting cash. Available is always recalculated, never patched:
+   available = S.bal + counted tracker cash - blocked applications */
+const r2=n=>Math.round(n*100)/100;
+const rs=n=>(n<0?"−":"")+inr(Math.abs(n));
+const appAmt=A=>r2((A.lots||1)*(A.lot||0)*(A.price||0));
+const linked=n=>S.log.find(x=>x.link===n);
+const cashOf=x=>!x.led?0:(x.sell==null?-x.buy*x.shares:(x.sell-x.buy)*x.shares)-(x.fees||0);
+function money(){let blocked=0,held=0,real=0;
+  Object.values(S.app).forEach(A=>{if(A.a&&A.al==null)blocked+=appAmt(A)});
+  S.log.forEach(x=>{if(!x.led)return;if(x.sell==null)held-=cashOf(x);else real+=cashOf(x)});
+  return{blocked:r2(blocked),held:r2(held),real:r2(real),avail:r2(S.bal+real-held-blocked)}}
+const setAvail=v=>{S.bal=r2(S.bal+v-money().avail)};
+function snap(n,A){const i=data.find(x=>x.n===n);
+  if(!A.lots)A.lots=1;
+  if(i){if(!A.lot&&i.lot)A.lot=i.lot;if(!A.price)A.price=i.hi;if(!A.allot)A.allot=i.allot}}
+function addLinked(n,A,lots){S.log=[{id:"app:"+n,link:n,led:true,n,shares:lots*A.lot,buy:A.price,sell:null,fees:0,date:""},...S.log]}
+function reconcile(){
+  const old=S.v!==2;
+  if(old)S.log.forEach(x=>{if(x.led===undefined)x.led=false});
+  S.log.forEach(x=>{if(!x.link)return;const A=S.app[x.link];
+    if(A&&A.a&&A.al===true)return;
+    if(x.sell!=null)S.app[x.link]={...A,a:true,al:true,price:x.buy};});
+  S.log=S.log.filter(x=>!x.link||(S.app[x.link]&&S.app[x.link].al===true));
+  Object.entries(S.app).forEach(([n,A])=>{if(!A.a)return;snap(n,A);
+    if(A.al!==true||linked(n)||!A.lot)return;
+    const e=old&&S.log.find(x=>!x.link&&x.n.toLowerCase()===n.toLowerCase());
+    if(e){e.link=n;if(e.sell==null)e.led=true}else addLinked(n,A,A.lots)});
+  S.v=2}
+let appMsg={n:"",t:""};
+function setApp(n,k,v){
+  const A={...(S.app[n]||{})},L=linked(n),no=t=>{appMsg={n,t}};
+  appMsg={n:"",t:""};
+  if(k==="edit"){editN=n;return}
+  if(k==="a"||k==="al")editN="";
+  const unlink=()=>{S.log=S.log.filter(x=>x.link!==n)};
+  const short=extra=>{const a=money().avail;if(extra>a){no("Short by "+inr(r2(extra-a))+". Lower the lots or update your balance.");return true}return false};
+  if(L&&L.sell!=null&&!(k==="al"&&v==="1"))return no("Already sold. Clear the sell price in Tracker first.");
+  if(k==="a"&&v==="1"){if(A.a)return;const i=data.find(x=>x.n===n);
+    if(!i||!i.lot)return no("Lot size is not known yet, so the amount cannot be blocked.");
+    Object.assign(A,{a:true,al:null,lots:1,lot:i.lot,price:i.hi,allot:i.allot});
+    if(short(appAmt(A)))return}
+  else if(k==="a"){unlink();S.app[n]={a:false};save();return}
+  else if(!A.a)return;
+  else if(k==="lots"){const q=Math.max(1,Math.min(500,+v));if(A.al!=null)return;
+    if(q>A.lots&&short(r2((q-A.lots)*A.lot*A.price)))return;A.lots=q}
+  else if(k==="al"){const al=v==="n"?null:v==="1";if(al===A.al)return;
+    if(al===true){if(!A.lot)return no("Lot size is missing.");addLinked(n,A,A.lots)}else unlink();
+    A.al=al}
+  else if(k==="got"){if(!L)return;const q=Math.max(1,Math.min(A.lots,+v));
+    if(q*A.lot>L.shares&&short(r2(q*A.lot*L.buy-L.shares*L.buy)))return;L.shares=q*A.lot}
+  S.app[n]=A;save()}
+
+/* ---------- views ---------- */
+function spark(h){
+  if(!h||h.length<2)return"";
+  const w=90,ht=30,mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1;
+  const p=h.map((v,k)=>(k/(h.length-1)*w).toFixed(1)+","+(ht-2-(v-mn)/rg*(ht-4)).toFixed(1)).join(" ");
+  const up=h[h.length-1]>=h[0];
+  return`<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" role="img" aria-label="GMP trend ${up?"rising":"falling"}"><polyline fill="none" stroke="${up?"var(--up)":"var(--dn)"}" stroke-width="2" points="${p}"/></svg>`}
+
+const ITYPES=["Retail","S-HNI","B-HNI","Employee","Shareholder"];
+let editN="";
+function mine(i){const n=i.n,A=S.app[n]||{},L=linked(n),b=(k,v,t,on)=>`<button class="chip ${on?"on":""}" data-app="${esc(n)}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
+  const head=t=>`<span class="mu" style="font-size:12px;display:block;margin-top:12px">${t}</span>`;
+  const step=(k,q,t)=>`<div class="chips2">${b(k,q-1,"−")}<span style="align-self:center">${t}</span>${b(k,q+1,"+")}</div>`;
+  const d=data.find(x=>x.n===n)||{},t=today(),open=d.open&&t>=d.open&&t<=d.close,before=d.open&&t<d.open;
+  const answered=A.a!==undefined,editing=editN===n,can=d.open&&t>=d.open&&t<d.list;
+  if(!answered&&before)return`<div class="mine"><p class="note">You can mark this Applied from ${dShort(d.open)}.</p></div>`;
+  if(!answered&&!can)return"";
+  let h="";
+  let go="";if(!answered)go=`<button class="ib ok" data-apply="${esc(n)}" aria-label="Mark applied" style="width:52px;height:52px">${ic("chk",26)}</button>`;
+  if(editing)h+=head("Did you apply?")+`<div class="chips2">${b("a",1,"Yes",A.a===true)}${b("a",0,"No",A.a===false)}</div>`;
+  if(answered){
+    const res=!A.a?"Not applied":A.al===true?"Allotted":A.al===false?"Not allotted":"Applied";
+    h+=`<p style="margin:10px 0 0"><b>${res}</b></p>`;
+    if(A.a){
+      if(A.al==null&&(open||editing))h+=step("lots",A.lots,`${A.lots} lot · ${inr(appAmt(A))}`);
+      if(editing||(A.al==null&&!open))h+=head("Allotted?")+`<div class="chips2">${b("al",1,"Yes",A.al===true)}${b("al",0,"No",A.al===false)}${editing?b("al","n","Awaiting",A.al==null):""}</div>`;
+      if(editing&&L&&L.sell==null&&A.lots>1)h+=step("got",L.shares/A.lot,`${L.shares/A.lot} of ${A.lots} lots allotted`);
+      h+=`<p class="note">${A.al==null?inr(appAmt(A))+" is held until allotment.":A.al===false?"Full amount is back in your balance.":L?`${L.shares} sh · ${inr(r2(L.shares*L.buy))} ${L.sell==null?"paid. Add the sell price in Tracker.":"paid and sold."}`:""}</p>`}
+    if(!editing)h+=`<div class="chips2">${b("edit",1,"Change")}</div>`}
+  return`<div class="mine"><div style="display:flex;align-items:center;justify-content:space-between">${head("My application")}${go}</div>${h}${appMsg.n===n?`<p class="note warn" role="alert">${esc(appMsg.t)}</p>`:""}</div>`}
+function appTag(n){const A=S.app[n];if(!A||!A.a)return"";
+  const [c,t]=A.al===true?["ok","Allotted"]:A.al===false?["no","Not allotted"]:["ap","Applied"];
+  return`<span class="wt ${c}">${t}</span>`}
+function card(i){
+  const c=calc(i),st=status(i),on=S.watch.includes(i.n),cl=i.gmp>=0?"up":"dn";
+  const v=x=>x==null?"—":x+"x";
+  const sub=i.sub?`<div class="sub"><div>Retail<b>${v(i.sub.r)}</b></div><div>QIB<b>${v(i.sub.q)}</b></div><div>NII<b>${v(i.sub.n)}</b></div><div>Total<b>${v(i.sub.t)}</b></div></div>`:``;
+  let tail="";
+  if(st==="Listed"&&i.listPrice){const g=(i.listPrice-i.hi)/i.hi*100;
+    tail=`<div class="note" style="margin-top:8px">Listed ${inr(i.listPrice)} <span class="${g>=0?"up":"dn"}">${g>=0?"+":""}${g.toFixed(1)}%</span> · GMP implied ${inr(c.est)}</div>`}
+  return`<article class="card">
+  <div class="top"><div><span class="nm">${esc(i.n)}</span><span class="tag">${esc(i.t==="SME"?"SME":"Mainboard")}</span>${i.size>0?`<div class="note">₹${esc(i.size)} cr</div>`:""}</div>
+  <button class="star ${on?"on":""}" data-star="${esc(i.n)}" aria-label="${on?"Remove from":"Add to"} watchlist" aria-pressed="${on}">${star(on)}</button></div>
+  <div class="gmp"><div><span class="mu" style="font-size:12px">GMP</span><br><b class="${cl}">${i.gmp>=0?"+":"−"}₹${Math.abs(i.gmp)}</b> <span class="${cl}">${c.pct>=0?"+":""}${c.pct.toFixed(1)}%</span></div>${spark(i.hist)}</div>
+  <div class="kv">
+    <div><span>Price band</span>₹${i.lo}–${i.hi}</div><div><span>Est. listing</span>${inr(c.est)}</div>
+    <div><span>Lot</span>${i.lot?i.lot+" sh · "+inr(c.cost):"—"}</div><div><span>Profit / lot</span><b class="${cl}">${c.perLot==null?"—":inr(c.perLot)}</b></div>
+    <div><span>Opens – closes</span>${dShort(i.open)} – ${dShort(i.close)}</div><div><span>Allotment · Listing</span>${dShort(i.allot)} · ${dShort(i.list)}</div>
+  </div>${mine(i)}${sub}${tail}${i.note?`<div class="note warn" style="margin-top:8px">${esc(i.note)}</div>`:""}
+  </article>`}
+
+function row(i){
+  const c=calc(i),st=status(i),cl=i.gmp>=0?"up":"dn";
+  let info;
+  const wt=(d,last)=>{const n=Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+    const [c,t]=n===0?["hot",last?"Last day":"Today"]:n===1?["soon","Tomorrow"]:["",dShort(d)];
+    return`<span class="wt ${c}">${t}</span>`};
+  if(st==="Open")info="Closes "+wt(i.close,true);
+  else if(st==="Upcoming")info="Opens "+wt(i.open);
+  else if(st==="Closed")info="Allotment "+wt(i.allot);
+  else if(i.listPrice){const g=(i.listPrice-i.hi)/i.hi*100;info="Listed "+(g>=0?"+":"")+g.toFixed(1)+"%"}
+  else info="Listed "+dShort(i.list);
+  const pal=["#e11ff0","#ff9f1a","#4d8cff","#3dbb6a","#9a9da4"],col=pal[[...i.n].reduce((x,ch)=>x+ch.charCodeAt(0),0)%pal.length];
+  return`<div class="rw"><button class="row" data-open="${esc(i.n)}" aria-label="Open details for ${esc(i.n)}">${avatar(i,i.n,col)}
+  <span class="mid"><span class="nm">${esc(i.n)}</span>${S.watch.includes(i.n)?'<span style="color:#e0a100;vertical-align:middle;display:inline-block;margin-left:6px" aria-label="Saved">'+star(true).replace(/22/g,"13")+'</span>':""}<span class="note">${info}${i.t==="SME"?" · SME":""}${appTag(i.n)}</span></span>
+  <span class="rr"><b class="${cl}">${c.pct>=0?"+":""}${c.pct.toFixed(1)}%</b><span class="note">${c.perLot==null?"GMP "+(i.gmp<0?"−":"")+"₹"+Math.abs(i.gmp):(c.perLot<0?"−":"")+inr(Math.abs(c.perLot))+" / lot"}</span></span></button></div>`}
+
+function modal(){
+  const i=data.find(x=>x.n===openN);
+  if(!i)return"";
+  return`<div class="bd" data-close role="dialog" aria-modal="true" aria-label="${esc(i.n)} details"><div class="sheet"><button class="btn x" data-close id="cl">Close</button>${card(i)}</div></div>`}
+
+function listView(t){
+  let l=data.filter(i=>inTab(i,t));
+  if(type!=="All")l=l.filter(i=>i.t===type);
+  const k={gmp:i=>-calc(i).pct,abs:i=>-i.gmp,open:i=>i.open,name:i=>i.n};
+  l.sort((a,b)=>{const x=k[sort](a),y=k[sort](b);return x<y?-1:x>y?1:0});
+  const cv='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none;margin-left:6px;vertical-align:-3px"><path d="M6 9l6 6 6-6"/></svg>';
+  const grp=(key,opts,cur,pre)=>{const lab=opts.find(o=>o[0]===cur)[1];
+    return`<div class="grp"><button class="chip cur" data-sheet="${key}" aria-haspopup="dialog" aria-label="${pre||"Filter"}: ${lab}"><span class="lb">${pre?pre+" · ":""}${lab}</span>${cv}</button></div>`};
+  const bar=`<div class="bar" role="group" aria-label="Filter and sort">${grp("type",[["All","All"],["Main","Mainboard"],["SME","SME"]],type,"")}${grp("sort",[["gmp","GMP %"],["abs","GMP ₹"],["open","Open date"],["name","Name"]],sort,"Sort")}</div>`;
+  return bar+(l.length?`<div class="lst">${l.map(row).join("")}</div>`:`<div class="empty">Nothing here.</div>`)}
+
+/* ---------- planner ---------- */
+function plan(){
+  const m=money(),t=today(),total=r2(m.avail+m.blocked);
+  const cand=data.filter(i=>["Open","Upcoming"].includes(status(i))&&!(S.app[i.n]||{}).a);
+  const rows=[],chosen=[];
+  /* each block of money is an interval: s..e */
+  const iv=Object.values(S.app).filter(A=>A.a&&A.al==null).map(A=>{const e=A.allot?addDays(A.allot,1):"";return{s:"",e:e>=t?e:"9999",amt:appAmt(A)}});
+  const used=d=>iv.reduce((z,v)=>z+(v.s<=d&&d<=v.e?v.amt:0),0);
+  const peakIn=(a,b)=>Math.max(used(a),...iv.filter(v=>v.s>a&&v.s<=b).map(v=>used(v.s)));
+  const key={Safe:c=>c.chance*c.pct,Balanced:c=>c.exp/c.cost,"Max profit":c=>c.exp}[S.mode];
+  cand.filter(i=>!S.unsel.includes(i.n)).map(i=>({i,c:calc(i)})).sort((a,b)=>key(b.c)-key(a.c)).forEach(x=>{
+    let why="";
+    if(!x.c.cost)why="Lot size unknown";
+    else if(x.i.gmp<=0)why="GMP ≤ 0";
+    else if(S.mode==="Safe"&&x.c.chance<.5)why="Low odds";
+    else if(S.mode==="Safe"&&x.c.pct<5)why="GMP under 5%";
+    else if(x.c.cost>200000&&x.i.t!=="SME")why="Over ₹2 lakh";
+    if(!why){
+      const s0=x.i.open>t?x.i.open:t;
+      const apps=Math.min(S.acc,Math.floor(r2(total-peakIn(s0,x.c.end))/x.c.cost));
+      if(apps<1)why="No free balance";
+      else{x.apps=apps;chosen.push(x);iv.push({s:s0,e:x.c.end,amt:apps*x.c.cost})}
+    }
+    if(why)rows.push({...x,why});
+  });
+  const need=chosen.reduce((z,x)=>z+x.apps*x.c.cost,0);
+  const left=r2(total-Math.max(used(t),...iv.map(v=>used(v.s||t))));
+  const profit=chosen.reduce((z,x)=>z+x.apps*x.c.exp,0);
+  return{chosen,skipped:rows,need,left,profit,cand}}
+
+const cp=n=>n>=1e7?"₹"+(n/1e7).toFixed(2)+" Cr":n>=1e5?"₹"+(n/1e5).toFixed(2).replace(/\.?0+$/,"")+" L":inr(n);
+const PAL=["#4d8cff","#e11ff0","#14b8a6","#f472b6","#a78bfa"],HP=["#ff9f1a","#ffc266","#cc7a00","#ffd9a0","#995c00"];
+const heldList=()=>S.log.filter(x=>x.sell==null&&+x.shares>0);
+const _dn={};
+function donut(seg,cLab,cVal,aria,leg){
+  const R=78,SW=16,Ro=R+SW/2,Ri=R-SW/2,CR=1.6,C=2*Math.PI*R,W=360,tot=seg.reduce((z,x)=>z+Math.max(0,x[1]),0),on=seg.filter(x=>x[1]>0),one=on.length===1;
+  const sig=on.map(x=>x[0]+x[1]).join("|"),anim=_dn[cLab]!==sig;setTimeout(()=>{_dn[cLab]=sig},60);
+  const uid="dg"+cLab.replace(/\W/g,""),cx=W/2,SP=44;
+  const side=on.map(x=>0);let o0=-Math.PI/2;
+  const info=on.map((x,k)=>{const sw=x[1]/tot*2*Math.PI,m=o0+sw/2,r={x,k,a0:o0,sw,m,right:Math.cos(m)>=-0.001};o0+=sw;return r});
+  const nR=info.filter(i=>i.right).length,nL=info.length-nR,H=Math.max(2*Ro+24,Math.max(nR,nL)*SP+24),cy=H/2;
+  const place=arr=>{arr.forEach(i=>{i.y=cy+Math.sin(i.m)*(Ro-4)});arr.sort((p,q)=>p.y-q.y);
+    arr.forEach((i,j)=>{if(j&&i.y<arr[j-1].y+SP)i.y=arr[j-1].y+SP});
+    const over=arr.length?arr[arr.length-1].y-(H-28):0;if(over>0)arr.forEach(i=>i.y-=over);
+    arr.forEach((i,j)=>{if(j===0&&i.y<16)i.y=16})};
+  place(info.filter(i=>i.right));place(info.filter(i=>!i.right));
+  const defs=on.map((x,k)=>`<linearGradient id="${uid}${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${x[2]} 62%,#fff)"/><stop offset="1" style="stop-color:${x[2]}"/></linearGradient>`).join("");
+  const pt=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+" "+(cy+r*Math.sin(a)).toFixed(2);
+  const sector=(a0,a1)=>{let c=CR;if(a1-a0<2*(Math.asin(c/(Ri+c))+.03))c=0;
+    const dO=Math.asin(c/(Ro-c)),dI=Math.asin(c/(Ri+c)),tO=Math.sqrt((Ro-c)**2-c*c),tI=Math.sqrt((Ri+c)**2-c*c),big=(a1-a0)>Math.PI?1:0,f=c?`A${c} ${c} 0 0 1 `:"L";
+    return`M${pt(Ro,a0+dO)}A${Ro} ${Ro} 0 ${big} 1 ${pt(Ro,a1-dO)}${f}${pt(tO,a1)}L${pt(tI,a1)}${f}${pt(Ri,a1-dI)}A${Ri} ${Ri} 0 ${big} 0 ${pt(Ri,a0+dI)}${f}${pt(tI,a0)}L${pt(tO,a0)}${f}${pt(Ro,a0+dO)}Z`};
+  const gap=3/R;let arcs="",glow="";
+  info.sort((p,q)=>p.k-q.k).forEach(({x,k,a0,sw})=>{
+    if(one){const d=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="`;arcs+=`${d}url(#${uid}${k})" stroke-width="${SW}"/>`;glow+=`${d}${x[2]}" stroke-width="${SW}"/>`}
+    else{const d=sector(a0+gap/2,a0+sw-gap/2);arcs+=`<path d="${d}" fill="url(#${uid}${k})"/>`;glow+=`<path d="${d}" fill="${x[2]}"/>`}});
+  const mask=`<mask id="${uid}m"><circle class="${anim?"dr":""}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-width="${SW+8}" stroke-dasharray="${C.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="--c:${C.toFixed(2)}"/></mask>`;
+  const ring=tot>0?`<g mask="url(#${uid}m)"><g opacity=".28" style="filter:blur(3.5px)">${glow}</g>${arcs}</g>`:`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--pill)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+  const first=t=>{t=String(t).trim();if(t.length<=10)return t;t=t.split(/\s+/)[0].replace(/[·,;:]+$/,"");return t.length>12?t.slice(0,11)+"…":t};
+  const labels=info.map(({x,y,right})=>{const sg=right?1:-1,sq=cx+sg*(Ro+8)-(right?0:10),lx=cx+sg*(Ro+22),an=right?"start":"end",pc=Math.round(x[1]/tot*100);
+    return`<g><rect x="${sq.toFixed(2)}" y="${(y-11).toFixed(2)}" width="10" height="10" rx="2.5" fill="${x[2]}"/>
+    <text x="${lx}" y="${(y-2.5).toFixed(2)}" text-anchor="${an}" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">${esc(first(x[0]))}</text>
+    <text x="${lx}" y="${(y+10.5).toFixed(2)}" text-anchor="${an}" fill="${x[3]<0?"var(--dn)":"var(--ink)"}" font-size="10.5" font-weight="500" font-family="inherit">${rs(x[3])}</text>
+    ${pc?`<text x="${lx}" y="${(y+22.5).toFixed(2)}" text-anchor="${an}" fill="var(--mute)" font-size="10" font-family="inherit">${pc}%</text>`:""}</g>`}).join("");
+  const label=aria+": "+seg.map(x=>x[0]+" "+inr(x[3])).join(", ");
+  const sub=tot>0?`${on.length} ${on.length===1?"part":"parts"}`:"nothing yet";
+  return`<div style="margin-top:12px"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}" style="display:block;max-width:440px;margin:0 auto;overflow:visible"><defs>${defs}${tot>0?mask:""}</defs>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--pill)" stroke-width="${SW}" opacity=".38"/>
+    <circle cx="${cx}" cy="${cy}" r="${Ri-3}" fill="var(--card2)"/>
+    ${ring}${tot>0?labels:""}
+    <text x="${cx}" y="${cy-8}" text-anchor="middle" fill="var(--mute)" font-size="8" letter-spacing="1.3" font-family="inherit">${cLab}</text>
+    <text x="${cx}" y="${cy+10}" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700" font-family="inherit">${cVal}</text>
+    <text x="${cx}" y="${cy+24}" text-anchor="middle" fill="var(--mute)" font-size="7.5" font-family="inherit">${sub}</text></svg></div>`}
+function moneyPanel(){const m=money(),av=Math.max(0,m.avail),tot=av+m.blocked+m.held;
+  return`<span class="lab">Available balance</span><b class="big ${m.avail<0?"dn":""}">${rs(m.avail)}</b>
+  <span class="lab" style="margin-top:14px">Money now</span>`+donut([["Available",av,"var(--up)",m.avail],["Blocked",m.blocked,"var(--warn)",m.blocked],["In shares",m.held,"var(--acc)",m.held]],"TOTAL",cp(tot),"Money now")}
+function planPanel(p){const m=money(),av=Math.max(0,m.avail),left=Math.max(0,av-p.need),over=Math.max(0,p.need-av);
+  const hl=heldList(),held=r2(hl.reduce((z,x)=>z+x.shares*x.buy,0));
+  const grad=a=>a.length<2?(a[0]||PAL[0]):"conic-gradient("+a.map((c,k)=>`${c} ${(k/a.length*100).toFixed(1)}% ${((k+1)/a.length*100).toFixed(1)}%`).join(",")+")";
+  const hs=hl.map((x,k)=>{const c=r2(x.shares*x.buy);return[x.n+" · held",c,HP[k%HP.length],c]});
+  const seg=[...hs,...p.chosen.map((x,k)=>[x.i.n,x.apps*x.c.cost,PAL[k%PAL.length],x.apps*x.c.cost]),["Left",left,"var(--up)",left]];
+  const leg=[["Planned",p.need,grad(p.chosen.map((x,k)=>PAL[k%PAL.length])),p.need],...(held>0?[["Held",held,grad(hl.map((x,k)=>HP[k%HP.length])),held]]:[]),["Left",left,"var(--up)",left]];
+  const full=p.chosen.reduce((z,x)=>z+x.apps*x.c.perLot,0),guess=p.chosen.some(x=>x.c.r==null);
+  return`<span class="lab">Profit if allotted</span><b class="big ${full>=0?"up":"dn"}">${inr(full)}</b>
+  <span class="lab" style="margin-top:14px">Money after plan</span>`+donut(seg,"PLAN",cp(p.need),"Money after plan",leg)+(over?`<p class="note">Reuses ${inr(over)} after earlier refunds.</p>`:"")}
+
+function holdingsPanel(){
+  const h=heldList();
+  if(!h.length)return"";
+  let tc=0,tp=0,anyP=false;
+  const rows=h.map(x=>{const i=matchIpo(x.n),px=i?(i.listPrice||(i.hi+i.gmp)):null,cost=r2(x.shares*x.buy),pl=px==null?null:r2((px-x.buy)*x.shares);
+    tc+=cost;if(pl!=null){tp+=pl;anyP=true}
+    const nm=i?`<button class="lnk" data-open="${esc(i.n)}">${esc(x.n)}</button>`:`<b>${esc(x.n)}</b>`;
+    return`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0">${nm}<div class="note">${x.shares} sh · ${inr(x.buy)}</div></div><div style="text-align:right"><b>${inr(cost)}</b>${pl==null?"":`<div class="note ${cl(pl)}">${sg(pl)}${i.listPrice?"":" at GMP"}</div>`}</div></div>`}).join("");
+  return`<div class="pnl"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Holding</span><span><b>${inr(tc)}</b>${anyP?` <span class="note ${cl(tp)}">${sg(tp)}</span>`:""}</span></div>${rows}</div>`}
+
+function plannerView(){
+  if(!S.balSet)return setupCard();
+  const p=plan();
+  const out=`<div class="pnl" style="position:relative">${planPanel(p)}<p class="note">${esc(S.mode)} · ${S.acc} ${S.acc>1?"accounts":"account"}</p></div>`;
+  const sum=`<div class="sum"><div><span class="mu">Expected profit</span><b class="${p.profit>=0?"up":"dn"}">${inr(p.profit)}</b></div>
+  <div><span class="mu">Plan total</span><b>${inr(p.need)}</b></div>
+  <div><span class="mu">Lowest free</span><b class="${p.left<0?"dn":""}">${rs(p.left)}</b></div></div>`;
+  const mxp=Math.max(1,...p.chosen.map(x=>x.apps*x.c.perLot));
+  const tbl=p.chosen.length?`<div class="pnl"><span class="lab">Plan</span>${p.chosen.map((x,k)=>{const v=x.apps*x.c.perLot,col=PAL[k%PAL.length];return`<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:${col};flex:none" aria-hidden="true"></span><button class="lnk" data-open="${esc(x.i.n)}" style="flex:1;min-width:0">${esc(x.i.n)}</button><b class="up">${inr(v)}</b></div><div class="note" style="margin:4px 0 0 22px">${x.i.t==="SME"?"SME · ":""}GMP ${x.c.pct.toFixed(1)}% · ${x.apps>1?x.apps+" × ":""}${inr(x.c.cost)}${x.c.r==null?"":" · odds "+Math.round(x.c.chance*100)+"%"} · free ${dShort(x.c.end)}</div><div style="height:6px;border-radius:6px;background:var(--pill);margin:8px 0 0 22px"><div style="height:100%;width:${(v/mxp*100).toFixed(1)}%;border-radius:6px;background:${col}"></div></div></div>`}).join("")}</div>`:`<div class="empty">No match.</div>`;
+  const sk=p.skipped.length?`<div class="pnl"><b>Skipped</b>${p.skipped.map(x=>`<div class="note" style="margin-top:6px"><b>${esc(x.i.n)}</b>: ${esc(x.why)}</div>`).join("")}</div>`:"";
+  const warn=p.cand.some(i=>i.t==="SME")?`<p class="note warn">SME: ₹1 lakh+ per application.</p>`:"";
+  return allotBanner()+out+tbl+warn+sk}
+
+/* ---------- tracker tab ---------- */
+function trackerView(){
+  const st=trackStats();
+  const rows=S.log.map(x=>{const g=entGain(x),col=g==null?"#9a9da4":g>=0?"#3dbb6a":"#ff6b6b";
+    return`<button class="row" data-mg="tedit" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">${avatar(matchIpo(x.n),x.n,col)}<span class="mid"><span class="nm">${esc(x.n)}</span><span class="note">${x.shares} sh · ${inr(x.buy)} → ${x.sell==null?"holding":inr(x.sell)}${x.date?" · "+dShort(x.date):""}</span></span><span class="rr">${g==null?'<b class="mu">Holding</b>':`<b class="${cl(g)}">${sg(g)}</b>`}</span></button>`}).join("");
+  return`<div class="pnl" style="position:relative">${moneyPanel()}<button class="ib ok" data-edit aria-label="Update balance, accounts and mode" style="position:absolute;top:16px;right:16px;width:48px;height:48px">${ic("edit",22)}</button></div><div class="pnl"><span class="lab">Total gained</span><b class="big ${cl(st.tot)}">${st.sold?sg(st.tot):"₹0"}</b>
+  <div class="sub"><div>Sold<b>${st.sold}</b></div><div>Holding<b>${st.hold}</b></div><div>Best<b>${st.best?sg(st.best.g):"—"}</b></div></div></div>
+  <button class="btn p" data-mg="tadd" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px">${ic("plus",20)}Add gain</button>
+  <div class="sec">By IPO</div>${rows?`<div class="lst">${rows}</div>`:'<div class="empty">No entries yet. Add what you gained from an IPO.</div>'}`}
+
+/* ---------- admin ---------- */
+function adminView(){
+  return`<div class="pnl"><b>Admin: edit shared data</b>
+  <p class="note">Edit the JSON, apply to preview it, then download <code>data.json</code> and upload it next to <code>index.html</code> on your host. Every user will see it on their next visit. Dates are YYYY-MM-DD, type is "Main" or "SME", and <code>sub</code> can be null.</p>
+  <textarea id="json" spellcheck="false" aria-label="Data JSON">${esc(JSON.stringify({updated:fmtISO(new Date()),ipos:data},null,1))}</textarea>
+  <div class="f" style="margin-top:8px"><button class="btn p" id="apply">Apply preview</button><button class="btn" id="dl">Download data.json</button><button class="btn" id="rs">Reset to built-in snapshot</button></div>
+  <p class="note" id="msg" role="status"></p></div>`}
+
+/* ---------- render + events ---------- */
+const TABS=["Upcoming","Open","Closed","Planner","Tracker"];
+const inTab=(i,t)=>t==="Closed"?["Closed","Listed"].includes(status(i)):status(i)===t;
+const sv=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON={Upcoming:sv('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'),Open:sv('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),Closed:sv('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),Tracker:sv('<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M16 14.5h.01"/>'),Planner:sv('<rect x="5" y="3" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>')};
+function markNav(){const tl=$("#ttl");if(tl)tl.textContent=tab;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab))}
+function renderModal(){
+  $("#modal").innerHTML=modal();
+  document.body.classList.toggle("lock",!!openN||editOpen);
+  if(openN&&$("#cl"))$("#cl").focus();
+}
+let barX=0,openBar=null,pt=0;
+function renderSetup(){$("#setup").innerHTML="";document.body.classList.toggle("lock",!!openN||editOpen||!!fsh)}
+function confirmSetup(){const i=$("#sb"),v=i?parseFloat(i.value):NaN;
+  if(!isFinite(v)||v<0){const m=$("#sm");if(m)m.textContent="Enter your balance as a number.";return}
+  setAvail(v);S.balSet=true;S.ov={};save();renderSetup();render()}
+const FOPTS={type:{t:"Type",o:[["All","All"],["Main","Mainboard"],["SME","SME"]]},sort:{t:"Sort by",o:[["gmp","GMP %"],["abs","GMP ₹"],["open","Open date"],["name","Name"]]}};
+let fsh=null;
+function renderFsh(){
+  const el=$("#fsh"),d=fsh&&FOPTS[fsh];
+  if(!d){el.innerHTML="";document.body.classList.toggle("lock",!!openN||editOpen);return}
+  const cur=fsh==="type"?type:sort;
+  el.innerHTML=`<div class="fb" data-fclose><div class="fs" role="dialog" aria-modal="true" aria-label="${d.t}"><span class="grab" aria-hidden="true"></span><h3>${d.t}</h3>${d.o.map(([v,t])=>`<button class="fo ${v===cur?"on":""}" data-pick="${fsh}:${v}" aria-pressed="${v===cur}"><span>${t}</span>${v===cur?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</button>`).join("")}</div></div>`;
+  document.body.classList.add("lock")}
+function closeFsh(){fsh=null;renderFsh()}
+document.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("bar"))barX=e.target.scrollLeft},true);
+const MODES=["Safe","Balanced","Max profit"];
+const HINT={Safe:"High odds, solid GMP",Balanced:"Best return per ₹","Max profit":"Biggest profit, lower odds"};
+let apN=null,apQ=1,apErr="",tT=0,tU=null;
+function toast(m,n){clearTimeout(tT);tU=n||null;$("#tst").innerHTML=`<div class="tst" role="status"><span>${esc(m)}</span>${n?'<button data-undo>Undo</button>':""}</div>`;tT=setTimeout(()=>{$("#tst").innerHTML="";tU=null},6000)}
+function setupCard(){return`<div class="pnl"><span class="lab">Balance</span><div class="chips">${[25000,50000,100000,200000].map(v=>`<button class="chip" data-bal="${v}">${inr(v)}</button>`).join("")}<button class="chip" data-edit>Other</button></div>
+  <span class="lab" style="margin-top:20px">Accounts</span><div class="chips2" style="align-items:center;gap:16px"><button class="chip" data-acc="-1" aria-label="Fewer accounts">−</button><b style="font-size:22px">${S.acc}</b><button class="chip" data-acc="1" aria-label="More accounts">+</button></div></div>`}
+function allotBanner(){const t=today();
+  const a=Object.keys(S.app).filter(n=>{const A=S.app[n],d=data.find(x=>x.n===n);return A.a&&A.al==null&&d&&t>d.close});
+  return a.length?`<div class="pnl">${a.map(n=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><b style="flex:1;min-width:0">${esc(n)} allotted?</b><button class="chip" data-app="${esc(n)}" data-k="al" data-v="1">Yes</button><button class="chip" data-app="${esc(n)}" data-k="al" data-v="0">No</button></div>`).join("")}</div>`:""}
+function apMax(){const i=data.find(x=>x.n===apN),c=i&&calc(i);return c&&c.cost?Math.max(1,Math.min(20,Math.floor(money().avail/c.cost))):1}
+function openApply(n){const i=data.find(x=>x.n===n);if(!i)return;apN=n;apErr="";apQ=Math.min(S.acc,apMax());renderAps()}
+function renderAps(){const el=$("#aps");
+  if(!apN){el.innerHTML="";document.body.classList.toggle("lock",!!openN||editOpen||!!fsh);return}
+  const i=data.find(x=>x.n===apN),c=calc(i),m=money(),cost=r2(apQ*(c.cost||0)),left=r2(m.avail-cost),short=left<0,max=Math.floor(m.avail/(c.cost||1));
+  const bt='style="width:56px;height:56px;font-size:26px"';
+  el.innerHTML=`<div class="fb"><div class="fs" role="dialog" aria-modal="true" aria-label="Apply to ${esc(i.n)}"><span class="grab" aria-hidden="true"></span><h3>${esc(i.n)}</h3>
+  <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0"><button class="ib" ${bt} data-apstep="-1" aria-label="Fewer applications">−</button><div style="text-align:center"><b style="font-size:44px">${apQ}</b><span class="lab">${apQ>1?"applications":"application"}</span></div><button class="ib" ${bt} data-apstep="1" aria-label="More applications">+</button></div>
+  <div class="sum" style="justify-content:center;margin:6px 0 14px"><div><span class="mu">Cost</span><b>${inr(cost)}</b></div><div><span class="mu">Left after</span><b class="${short?"dn":""}">${rs(left)}</b></div></div>
+  ${short?`<p class="note warn" role="alert" style="text-align:center">Short ${inr(-left)}</p>${max>=1?`<button class="chip" data-apfix style="display:block;margin:0 auto 10px">Use ${max}</button>`:""}`:""}
+  ${apErr?`<p class="note warn" role="alert" style="text-align:center">${esc(apErr)}</p>`:""}
+  <div style="display:flex;justify-content:flex-end;gap:12px"><button class="ib" data-apclose aria-label="Cancel" style="width:56px;height:56px">${ic("close",26)}</button><button class="ib ok" data-apok ${short?"disabled":""} aria-label="Mark applied" style="width:56px;height:56px">${ic("chk",28)}</button></div></div></div>`;
+  document.body.classList.add("lock")}
+function confirmApply(){const n=apN;let msg="";
+  setApp(n,"a","1");msg=appMsg.t;
+  if(!msg&&apQ>1){setApp(n,"lots",apQ);msg=appMsg.t;if(msg){setApp(n,"a","0");delete S.app[n];save()}}
+  if(msg){apErr=msg;renderAps();return}
+  apN=null;renderAps();render();toast("Applied · "+n,n)}
+let editOpen=false,draft={bal:"",mode:"Balanced"};
+function shownAmt(){return inr(+draft.bal||0)}
+function renderEdit(){
+  const el=$("#edit");
+  if(!editOpen){el.innerHTML="";document.body.classList.toggle("lock",!!openN);return}
+  const k=(v,l)=>`<button data-key="${v}" aria-label="${l||v}">${l?"":v}${l==="Backspace"?'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M15 5l-7 7 7 7"/></svg>':""}${l==="000"?"000":""}</button>`;
+  el.innerHTML=`<div class="ed" role="dialog" aria-modal="true" aria-label="Update plan"><div class="edw">
+  <div class="edh"><span class="edt">Update</span><button class="ib" data-edclose aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="pointer-events:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chips" role="group" aria-label="Mode">${MODES.map(m=>`<button class="chip ${m===draft.mode?"on":""}" data-mode="${m}" aria-pressed="${m===draft.mode}">${m}</button>`).join("")}</div>
+  <p class="note" id="mh" style="margin:10px 4px 0">${HINT[draft.mode]}</p>
+  <div class="amt" id="amt" aria-live="polite">${shownAmt()}</div>
+  <div class="chips" style="margin:0 0 6px;justify-content:center;gap:8px;align-items:center"><button class="chip" style="padding:8px 14px" data-add="-10000">−10k</button><button class="chip" style="padding:8px 14px" data-add="10000">+10k</button><span class="mu" style="margin:0 2px 0 8px">Accounts</span><button class="chip" style="padding:8px 14px" data-dacc="-1" aria-label="Fewer accounts">−</button><b id="dacc">${draft.acc}</b><button class="chip" style="padding:8px 14px" data-dacc="1" aria-label="More accounts">+</button></div>
+  <div class="pad">${["1","2","3","4","5","6","7","8","9"].map(d=>k(d)).join("")}<button data-key="000" aria-label="Triple zero">000</button>${k("0")}${k("back","Backspace")}</div>
+  <div class="acts"><button class="btn" data-edclose>Cancel</button><button class="btn p" data-edsave>Save</button></div>
+  </div></div>`;
+  document.body.classList.add("lock");
+}
+function render(){
+  head();markNav();
+  const pg=$("#pager"),tops=[...pg.children].map(p=>p.scrollTop);
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab" role="tab" aria-label="${t}${["Upcoming","Open","Closed"].includes(t)?" ("+data.filter(i=>inTab(i,t)).length+")":""}" aria-selected="${t===tab}" data-tab="${t}"><span class="ic">${ICON[t]}</span></button>`).join("");
+  pg.innerHTML=TABS.map(t=>`<section class="pane" role="tabpanel" aria-label="${t}"><div class="pc">${t==="Planner"?plannerView():t==="Tracker"?trackerView():listView(t)}<footer>GMP is unofficial. Not investment advice.</footer></div></section>`).join("");
+  [...pg.children].forEach((p,i)=>{p.scrollTop=tops[i]||0});
+  document.querySelectorAll(".bar").forEach(b=>{b.scrollLeft=barX});
+  pg.scrollLeft=TABS.indexOf(tab)*pg.clientWidth;
+  renderModal();
+}
+document.addEventListener("click",e=>{
+  const pb=e.target.closest("[data-bal]");if(pb){setAvail(+pb.dataset.bal);S.balSet=true;S.ov={};save();render();return}
+  const pa=e.target.closest("[data-acc]");if(pa){S.acc=Math.max(1,Math.min(5,S.acc+(+pa.dataset.acc)));S.ov={};save();render();return}
+  const ay=e.target.closest("[data-apply]");if(ay){openApply(ay.dataset.apply);return}
+  if(apN){
+    if(e.target.classList.contains("fb")||e.target.closest("[data-apclose]")){apN=null;renderAps();return}
+    const st=e.target.closest("[data-apstep]");if(st){apQ=Math.max(1,Math.min(20,apQ+(+st.dataset.apstep)));apErr="";renderAps();return}
+    if(e.target.closest("[data-apfix]")){apQ=apMax();apErr="";renderAps();return}
+    if(e.target.closest("[data-apok]")){confirmApply();return}
+  }
+  if(e.target.closest("[data-undo]")){const n=tU;if(n){setApp(n,"a","0");delete S.app[n];save();render()}clearTimeout(tT);$("#tst").innerHTML="";tU=null;return}
+  const mg=e.target.closest("[data-mg]");if(mg){mgAct(mg.dataset.mg,mg.dataset);return}
+  if(e.target.closest("[data-edit]")){const p=String(Math.max(0,Math.round(money().avail))||"");draft={bal:p,was:p,mode:S.mode,acc:S.acc};editOpen=true;renderEdit();return}
+  if(editOpen){
+    const ad=e.target.closest("[data-add]");
+    if(ad){draft.bal=String(Math.max(0,Math.min(999999999,(+draft.bal||0)+(+ad.dataset.add))));$("#amt").textContent=shownAmt();return}
+    const da=e.target.closest("[data-dacc]");
+    if(da){draft.acc=Math.max(1,Math.min(5,draft.acc+(+da.dataset.dacc)));$("#dacc").textContent=draft.acc;return}
+    const kb=e.target.closest("[data-key]");
+    if(kb){const v=kb.dataset.key;let b=draft.bal;
+      if(v==="back")b=b.slice(0,-1);else b=(b+v).replace(/^0+/,"").slice(0,9);
+      draft.bal=b;$("#amt").textContent=shownAmt();return}
+    const md=e.target.closest("[data-mode]");
+    if(md){draft.mode=md.dataset.mode;$("#mh").textContent=HINT[draft.mode];document.querySelectorAll(".chip").forEach(c=>{const on=c.dataset.mode===draft.mode;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});return}
+    if(e.target.closest("[data-edsave]")){if(draft.bal!==draft.was)setAvail(+draft.bal||0);S.balSet=true;S.mode=draft.mode;S.acc=draft.acc;S.ov={};save();editOpen=false;renderEdit();render();return}
+    if(e.target.closest("[data-edclose]")){editOpen=false;renderEdit();return}
+    return}
+  const pk=e.target.closest("[data-pick]");if(pk){const [k,v]=pk.dataset.pick.split(":");if(k==="type")type=v;else sort=v;
+    fsh=null;renderFsh();render();return}
+  const br=e.target.closest("[data-sheet]");if(br){fsh=br.dataset.sheet;renderFsh();return}
+  if(fsh&&e.target.closest("[data-fclose]")&&!e.target.closest(".fs")){closeFsh();return}
+  const o=e.target.closest("[data-open]");if(o){openN=o.dataset.open;appMsg={n:"",t:""};editN="";renderModal();return}
+  const cx=e.target.closest("[data-close]");if(cx&&(cx.tagName==="BUTTON"||e.target===cx)){openN=null;renderModal();return}
+  const t=e.target.closest("[data-tab]");if(t){const pg=$("#pager");pg.scrollTo({left:TABS.indexOf(t.dataset.tab)*pg.clientWidth,behavior:"smooth"});return}
+  if(e.target.closest("[data-setup]")){confirmSetup();return}
+  const ap=e.target.closest("[data-app]");if(ap){const sh=document.querySelector(".sheet"),top=sh?sh.scrollTop:0;
+    setApp(ap.dataset.app,ap.dataset.k,ap.dataset.v);render();const s2=document.querySelector(".sheet");if(s2)s2.scrollTop=top;return}
+  const s=e.target.closest("[data-star]");if(s){const n=s.dataset.star;S.watch=S.watch.includes(n)?S.watch.filter(x=>x!==n):[...S.watch,n];save();render();return}
+  if(e.target.closest("#theme")){const dark=(S.theme||"dark")==="dark";S.theme=dark?"light":"dark";save();applyTheme();return}
+  if(e.target.id==="adminlink"){adminOpen=!adminOpen;render();return}
+  if(e.target.id==="apply"){try{load(JSON.parse($("#json").value));render();$("#msg").textContent="Preview applied. Download data.json to publish it."}catch(x){$("#msg").textContent="Could not apply: "+x.message}return}
+  if(e.target.id==="dl"){try{const o=JSON.parse($("#json").value);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="data.json";a.click()}catch(x){$("#msg").textContent="Fix the JSON first: "+x.message}return}
+  if(e.target.id==="rs"){data=sample();usingSample=true;updated="Snapshot";ts="2026-12-17T07:00:00Z";render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==="type"){type=t.value}else if(t.id==="sort"){sort=t.value}
+  else if(t.id==="acc"){S.acc=Math.max(1,Math.min(20,+t.value||1));S.ov={}}
+  else if(t.id==="mode"){S.mode=t.value;S.ov={}}
+  else return;
+  save();render()});
+let raf=0;
+$("#pager").addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const pg=$("#pager"),i=Math.round(pg.scrollLeft/pg.clientWidth);if(TABS[i]&&TABS[i]!==tab){tab=TABS[i];markNav()}})},{passive:true});
+addEventListener("resize",()=>{const pg=$("#pager");pg.scrollLeft=TABS.indexOf(tab)*pg.clientWidth});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mgr.open){mgAct(mgr.view==="main"?"close":"back",{});return}
+  if(e.key==="Escape"){if(apN){apN=null;renderAps();return}if(fsh){closeFsh();return}if(editOpen){editOpen=false;renderEdit()}else if(openN){openN=null;renderModal()}}});
+
+/* ---------- manage: tracker, export, import, settings ---------- */
+let mgr={open:false,view:"main",edit:null,msg:"",imp:null,cf:"",fresh:false};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sg=n=>(n>=0?"+":"−")+inr(Math.abs(n));
+const isoOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"");
+const matchIpo=n=>data.find(i=>i.n.toLowerCase()===String(n||"").trim().toLowerCase());
+const MIC={edit:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',chk:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',star:'<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.6l6.1-.8z"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',chart:'<path d="M4 4v16h16"/><path d="M8 15l4-4 3 3 5-6"/>',chev:'<path d="M9 6l6 6-6 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>'};
+const ic=(n,z=26)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none">${MIC[n]}</svg>`;
+const cl=x=>x>=0?"up":"dn";
+function entGain(x){return x.sell==null?null:(x.sell-x.buy)*x.shares-(x.fees||0)}
+function trackStats(){let tot=0,sold=0,hold=0,best=null;
+  S.log.forEach(x=>{const g=entGain(x);if(g==null)hold++;else{sold++;tot+=g;if(!best||g>best.g)best={n:x.n,g}}});
+  return{tot,sold,hold,best}}
+function gainText(e){const sh=+e.shares,by=+e.buy;
+  if(e.sell===""||!sh||!by)return{t:"Holding. Gain shows once you add a sell price.",c:"mu"};
+  const g=(+e.sell-by)*sh-(+e.fees||0);return{t:sg(g),c:cl(g)}}
+function updFg(){const el=$("#fg");if(!el)return;const g=gainText(mgr.edit);el.textContent=g.t;el.className="big "+g.c;if(g.c==="mu")el.style.fontSize="15px";else el.style.fontSize=""}
+function backupObj(){return{app:"ipo-gmp-tracker",v:2,exported:new Date().toISOString(),settings:{theme:S.theme||"dark",bal:S.bal,mode:S.mode},watch:S.watch,log:S.log,me:S.me,app:S.app,ipos:data}}
+const backupText=()=>JSON.stringify(backupObj(),null,1);
+const backupName=()=>"ipo-tracker-"+fmtISO(new Date())+".json";
+function cleanLog(a){return(Array.isArray(a)?a:[]).map(x=>({id:String(x&&x.id||uid()),n:String(x&&x.n||"").slice(0,80),shares:+(x&&x.shares)||0,buy:+(x&&x.buy)||0,sell:(!x||x.sell===null||x.sell===""||x.sell===undefined)?null:+x.sell,fees:+(x&&x.fees)||0,date:isoOk(x&&x.date)?x.date:"",led:!!(x&&x.led),...(x&&x.link?{link:String(x.link)}:{})})).filter(x=>x.n&&x.shares>0&&x.buy>0&&(x.sell==null||isFinite(x.sell)))}
+function cleanIpos(a){return(Array.isArray(a)?a:[]).filter(i=>i&&typeof i.n==="string"&&isFinite(i.hi)&&isFinite(i.lo)&&isoOk(i.open)&&isoOk(i.close)&&isoOk(i.allot)&&isoOk(i.list)).map(i=>({...i,gmp:+i.gmp||0,hist:Array.isArray(i.hist)?i.hist.filter(Number.isFinite):[],sub:i.sub&&typeof i.sub==="object"?i.sub:null,lot:i.lot==null?null:+i.lot||null,size:i.size==null?0:+i.size||0,t:i.t==="SME"?"SME":"Main"}))}
+function cleanMe(m){return{name:String(m&&m.name||"").slice(0,40),type:ITYPES.includes(m&&m.type)?m.type:"Retail"}}
+function cleanApp(a){const o={};if(a&&typeof a==="object")Object.keys(a).forEach(k=>{const x=a[k];if(x&&x.a===false)o[k]={a:false};else if(x&&x.a)o[k]={a:true,al:x.al===true?true:x.al===false?false:null,lots:Math.max(1,Math.floor(+x.lots)||1),lot:+x.lot||0,price:+x.price||0,allot:isoOk(x.allot)?x.allot:""}});return o}
+function stageImport(txt){
+  try{const o=JSON.parse(txt);if(!o||o.app!=="ipo-gmp-tracker")throw new Error("this is not an IPO tracker backup");mgr.imp=o;mgr.msg=""}
+  catch(x){mgr.imp=null;mgr.msg="Could not read that: "+x.message}
+  renderMgr(true)}
+function applyBackup(o,mode){
+  const lg=cleanLog(o.log),ip=cleanIpos(o.ipos),w=(Array.isArray(o.watch)?o.watch:[]).filter(x=>typeof x==="string");
+  if(mode==="replace"){
+    const st=o.settings||{};
+    if(st.theme==="light"||st.theme==="dark")S.theme=st.theme;
+    if(isFinite(st.bal)){S.bal=+st.bal;S.balSet=true}
+    if(MODES.includes(st.mode))S.mode=st.mode;
+    S.v=o.v;S.watch=w;S.log=lg;S.me=cleanMe(o.me);S.app=cleanApp(o.app);
+    if(ip.length){S.ipos=ip;data=ip;usingSample=false}
+  }else{
+    S.watch=[...new Set([...S.watch,...w])];Object.entries(cleanApp(o.app)).forEach(([k,v])=>{if(v.a||!S.app[k])S.app[k]=v});if(!S.me.name){const m=cleanMe(o.me);if(m.name)S.me=m}
+    const m=new Map(S.log.map(x=>[x.id,x]));lg.forEach(x=>m.set(x.id,x));S.log=[...m.values()];
+    if(ip.length){const mm=new Map(data.map(x=>[x.n,x]));ip.forEach(x=>mm.set(x.n,x));data=[...mm.values()];S.ipos=data;usingSample=false}
+  }
+  reconcile();S.ov={};save();applyTheme();render();
+  mgr.imp=null;mgr.view="main";mgr.msg=(mode==="replace"?"Backup restored.":"Backup merged.")+" "+lg.length+" tracker "+(lg.length===1?"entry":"entries")+" read."}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
+function mgFile(){try{return new File([backupText()],backupName(),{type:"application/json"})}catch(e){return null}}
+const canShare=()=>{try{const f=mgFile();return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+
+function mgBack(label){return`<div class="mgh"><button class="ib" data-mg="${label||"back"}" aria-label="${label==="close"?"Close":"Back"}">${ic(label==="close"?"close":"back")}</button></div>`}
+function mgView(){
+  const v=mgr.view;
+  if(v==="main"){
+    const dark=(S.theme||"dark")==="dark";
+    return mgBack("close")+`<h2 class="mgt">Manage</h2>
+    <div class="sec" style="margin-top:0">Profile</div>
+    <button class="mrow" data-mg="view" data-v="profile">${ic("user")}<span>${S.me.name?esc(S.me.name):"Add your details"}</span><span class="v">${esc(S.me.type)}</span></button>
+    <div class="tiles" style="margin-top:18px">
+      <button class="tile" data-mg="view" data-v="export"><span class="ci" style="background:#3dbb6a;color:#08210f">${ic("up")}</span><span><b>Export</b><small>Save to a file</small></span></button>
+      <button class="tile" data-mg="view" data-v="import"><span class="ci" style="background:#0e1a38;color:#5b8cff;border:1px solid #1d2c52">${ic("down")}</span><span><b>Import</b><small>Load from a file</small></span></button>
+    </div>
+    <div class="sec">Accounts &amp; settings</div>
+    <button class="mrow" data-mg="view" data-v="saved">${ic("star")}<span>Saved IPOs</span><span class="v">${S.watch.length}</span></button>
+    <button class="mrow" data-mg="theme">${ic("moon")}<span>Appearance</span><span class="v">${dark?"Dark":"Light"}</span></button>
+    <button class="mrow" data-mg="reset" style="${mgr.cf==="reset"?"color:var(--dn)":""}">${ic("trash")}<span>${mgr.cf==="reset"?"Tap again to erase my data":"Reset my data"}</span></button>
+    <div style="text-align:center;margin-top:36px"><span class="ci" style="background:#0e1a38;color:#5b8cff;margin:0 auto 12px;width:64px;height:64px;border:1px solid #1d2c52">${ic("shield",28)}</span><div style="font-weight:500">IPO GMP Tracker</div><div class="note" style="margin-top:4px">Data stays on this device · Version 1</div></div>`}
+  if(v==="tracker"){
+    const st=trackStats();
+    const rows=S.log.map(x=>{const g=entGain(x),col=g==null?"#9a9da4":g>=0?"#3dbb6a":"#ff6b6b";
+      return`<button class="row" data-mg="edit" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">${avatar(matchIpo(x.n),x.n,col)}<span class="mid"><span class="nm">${esc(x.n)}</span><span class="note">${x.shares} sh · ${inr(x.buy)} → ${x.sell==null?"holding":inr(x.sell)}${x.date?" · "+dShort(x.date):""}</span></span><span class="rr">${g==null?'<b class="mu">Holding</b>':`<b class="${cl(g)}">${sg(g)}</b>`}</span></button>`}).join("");
+    return mgBack()+`<h2 class="mgt">Profit tracker</h2>
+    <div class="pnl"><span class="lab">Total gained</span><b class="big ${cl(st.tot)}">${st.sold?sg(st.tot):"₹0"}</b>
+    <div class="sub"><div>Sold<b>${st.sold}</b></div><div>Holding<b>${st.hold}</b></div><div>Best<b>${st.best?sg(st.best.g):"—"}</b></div></div></div>
+    <button class="btn p w" data-mg="add" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic("plus",20)}Add entry</button>
+    <div class="sec">By IPO</div>${rows||'<div class="empty">No entries yet.</div>'}`}
+  if(v==="profile"){
+    return mgBack()+`<h2 class="mgt">Your details</h2>
+    <label class="fld"><span>Name</span><input id="pn" value="${esc(S.me.name)}" maxlength="40" autocomplete="name" placeholder="Your name"></label>
+    <div class="sec">Investor type</div>
+    <div class="chips2" style="margin-top:0">${ITYPES.map(t=>`<button class="chip ${S.me.type===t?"on":""}" data-mg="itype" data-v="${t}" aria-pressed="${S.me.type===t}">${t}</button>`).join("")}</div>
+    <p class="note" style="margin-top:14px">Saved on this device only. Mark Applied or Allotted on any IPO by opening it.</p>`}
+  if(v==="form"){
+    const e=mgr.edit,m=matchIpo(e.n),g=gainText(e);
+    return mgBack()+`<h2 class="mgt">${e.id?"Edit entry":"Add entry"}</h2>
+    <datalist id="ipol">${data.map(i=>`<option value="${esc(i.n)}"></option>`).join("")}</datalist>
+    <label class="fld"><span>IPO</span><input id="fn" list="ipol" ${e.link?"readonly":""} value="${esc(e.n)}" autocomplete="off" placeholder="Pick or type a name"></label>
+    <div class="two"><label class="fld"><span>Shares allotted</span><input id="fs" type="number" inputmode="numeric" min="1" step="1" value="${esc(e.shares)}"></label>
+    <label class="fld"><span>Issue price ₹</span><input id="fb" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.buy)}"></label></div>
+    <div class="two"><label class="fld"><span>Sell price ₹</span><input id="fp" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.sell)}" placeholder="Empty if holding"></label>
+    <label class="fld"><span>Charges ₹</span><input id="fc" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.fees)}" placeholder="0"></label></div>
+    ${e.link?'<p class="note">Linked to your application.</p>':`<label class="note" style="display:block;margin-bottom:14px"><input type="checkbox" id="fl" ${e.led?"checked":""}> Count this in my balance</label>`}
+    <label class="fld"><span>Sold on</span><input id="fd" type="date" value="${esc(e.date)}"></label>
+    ${m&&m.listPrice&&e.sell===""?`<button class="btn" data-mg="usel" style="margin-bottom:14px">Use listed price ${inr(m.listPrice)}</button>`:""}
+    <div class="pnl"><span class="lab">Gain</span><b id="fg" class="big ${g.c}" style="${g.c==="mu"?"font-size:15px":""}">${esc(g.t)}</b></div>
+    <button class="btn p w" data-mg="save">Save</button>
+    ${e.id?`<button class="btn w" data-mg="del" style="margin-top:10px;color:var(--dn)">${mgr.cf==="del"?"Tap again to delete":e.link?"Delete entry and application":"Delete entry"}</button>`:""}`}
+  if(v==="saved"){
+    const rows=S.watch.map(n=>`<div class="row" style="cursor:default"><span class="mid"><span class="nm">${esc(n)}</span></span><button class="ib mini" data-mg="rmsaved" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">${ic("close",18)}</button></div>`).join("");
+    return mgBack()+`<h2 class="mgt">Saved IPOs</h2>${rows||'<div class="empty">Nothing saved yet. Tap the star on an IPO to save it.</div>'}${S.watch.length?`<button class="btn w" data-mg="clearsaved" style="margin-top:16px">${mgr.cf==="clearsaved"?"Tap again to clear all":"Clear all"}</button>`:""}`}
+  if(v==="export"){
+    return mgBack()+`<h2 class="mgt">Export</h2>
+    <div class="pnl"><p class="note" style="margin:0 0 12px">One file with your profit tracker, saved IPOs, balance, mode, theme and the current IPO list. Open it with Import on any device.</p>
+    <div class="sub"><div>Entries<b>${S.log.length}</b></div><div>Saved<b>${S.watch.length}</b></div><div>IPOs<b>${data.length}</b></div></div></div>
+    <button class="btn p w" data-mg="dl" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic("file",20)}Download file</button>
+    <button class="btn w" data-mg="copy" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px">${ic("copy",20)}Copy as text</button>
+    ${canShare()?`<button class="btn w" data-mg="share" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px">${ic("share",20)}Share file</button>`:""}`}
+  if(v==="import"){
+    const o=mgr.imp;
+    const prev=o?`<div class="pnl"><span class="lab">Backup found</span><div class="sub" style="margin-top:12px"><div>Entries<b>${cleanLog(o.log).length}</b></div><div>Saved<b>${(Array.isArray(o.watch)?o.watch.length:0)}</b></div><div>IPOs<b>${cleanIpos(o.ipos).length}</b></div></div>
+      <p class="note" style="margin:12px 0 0">${o.exported?"Exported "+esc(new Date(o.exported).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})):""}</p></div>
+      <button class="btn p w" data-mg="imp-merge">Merge with mine</button>
+      <button class="btn w" data-mg="imp-replace" style="margin-top:10px">Replace everything</button>
+      <button class="btn w" data-mg="imp-cancel" style="margin-top:10px">Cancel</button>`
+    :`<button class="btn p w" data-mg="pick" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic("down",20)}Choose file</button>
+      <input type="file" id="mgf" accept=".json,application/json,text/plain" hidden>
+      <div class="sec">Or paste the text</div>
+      <textarea id="mgp" spellcheck="false" aria-label="Backup text" placeholder="Paste the copied backup here" style="min-height:120px"></textarea>
+      <button class="btn w" data-mg="pastego" style="margin-top:10px">Read pasted text</button>`;
+    return mgBack()+`<h2 class="mgt">Import</h2>${prev}`}
+  return""}
+function renderMgr(keep){
+  const el=$("#mgr");
+  if(!mgr.open){el.innerHTML="";return}
+  const old=el.querySelector(".mg"),top=old&&keep?old.scrollTop:0;
+  el.innerHTML=`<div class="mg ${mgr.fresh?"enter":""}" role="dialog" aria-modal="true" aria-label="Manage"><div class="mgw">${mgView()}<p class="note" role="status" style="margin-top:16px">${esc(mgr.msg)}</p></div></div>`;
+  mgr.fresh=false;
+  if(top)el.querySelector(".mg").scrollTop=top}
+function mgAct(a,d){
+  mgr.msg="";
+  switch(a){
+    case"open":mgr={open:true,view:"main",edit:null,msg:"",imp:null,cf:"",fresh:true};renderMgr();return;
+    case"close":mgr.open=false;renderMgr();return;
+    case"view":mgr.view=d.v;mgr.imp=null;mgr.cf="";break;
+    case"back":if(mgr.from==="tab"&&mgr.view==="form"){mgr.open=false;mgr.cf="";break}mgr.view=mgr.view==="form"?"tracker":"main";mgr.imp=null;mgr.cf="";break;
+    case"itype":S.me.type=d.v;save();renderMgr(true);return;
+    case"theme":{const dark=(S.theme||"dark")==="dark";S.theme=dark?"light":"dark";save();applyTheme();renderMgr(true);return}
+    case"tadd":mgr={open:true,view:"form",edit:{n:"",shares:"",buy:"",sell:"",fees:"",date:today(),led:true},msg:"",imp:null,cf:"",fresh:true,from:"tab"};renderMgr();return;
+    case"tedit":{const x=S.log.find(l=>l.id===d.id);if(!x)return;mgr={open:true,view:"form",edit:{id:x.id,n:x.n,shares:String(x.shares),buy:String(x.buy),sell:x.sell==null?"":String(x.sell),fees:x.fees?String(x.fees):"",date:x.date||"",led:x.led,link:x.link},msg:"",imp:null,cf:"",fresh:true,from:"tab"};renderMgr();return}
+    case"add":mgr.edit={n:"",shares:"",buy:"",sell:"",fees:"",date:today(),led:true};mgr.view="form";break;
+    case"edit":{const x=S.log.find(l=>l.id===d.id);if(!x)return;mgr.edit={id:x.id,n:x.n,shares:String(x.shares),buy:String(x.buy),sell:x.sell==null?"":String(x.sell),fees:x.fees?String(x.fees):"",date:x.date||"",led:x.led,link:x.link};mgr.view="form";mgr.cf="";break}
+    case"usel":{const m=matchIpo(mgr.edit.n);if(m&&m.listPrice){mgr.edit.sell=String(m.listPrice);if(!mgr.edit.date&&isoOk(m.list))mgr.edit.date=m.list}renderMgr(true);return}
+    case"save":{const e=mgr.edit,n=e.n.trim(),sh=+e.shares,by=+e.buy,sl=e.sell===""?null:+e.sell;
+      if(!n||!(sh>0)||!(by>0)||(sl!==null&&!(sl>=0))){mgr.msg="Add the IPO name, shares and issue price. Leave sell price empty if you still hold it.";renderMgr(true);return}
+      const bad=t=>{mgr.msg=t;renderMgr(true)},A=e.link&&S.app[e.link];
+      if(!Number.isInteger(sh)||+e.fees<0)return bad("Shares must be a whole number and charges cannot be negative.");
+      if(A&&A.lot&&sh>A.lots*A.lot)return bad("You applied for only "+A.lots*A.lot+" shares.");
+      const key=Object.keys(S.app).find(k=>k.toLowerCase()===n.toLowerCase()&&S.app[k].a&&S.app[k].al!==false);
+      if(!e.id&&e.led&&key)return bad(S.app[key].al?"This allotment is already in Tracker. Edit that entry.":"You have an application for this IPO. Mark it Allotted on the IPO instead.");
+      const row={id:e.id||uid(),n,shares:sh,buy:by,sell:sl,fees:+e.fees||0,date:isoOk(e.date)?e.date:"",led:!!e.led,...(e.link?{link:e.link}:{})};
+      if(e.id)S.log=S.log.map(x=>x.id===e.id?row:x);else S.log=[row,...S.log];
+      save();render();if(mgr.from==="tab"){mgr.open=false;break}mgr.view="tracker";mgr.msg="Saved.";break}
+    case"del":if(mgr.cf!=="del"){mgr.cf="del";renderMgr(true);return}
+      if(mgr.edit.link)delete S.app[mgr.edit.link];S.log=S.log.filter(x=>x.id!==mgr.edit.id);save();render();mgr.cf="";if(mgr.from==="tab"){mgr.open=false;break}mgr.view="tracker";mgr.msg="Entry deleted.";break;
+    case"rmsaved":S.watch=S.watch.filter(x=>x!==d.n);save();render();renderMgr(true);return;
+    case"clearsaved":if(mgr.cf!=="clearsaved"){mgr.cf="clearsaved";renderMgr(true);return}
+      S.watch=[];save();render();mgr.cf="";mgr.msg="Saved list cleared.";break;
+    case"reset":if(mgr.cf!=="reset"){mgr.cf="reset";renderMgr(true);return}
+      S.log=[];S.watch=[];S.me={name:"",type:"Retail"};S.app={};S.bal=100000;S.balSet=false;renderSetup();S.mode="Balanced";S.ov={};S.ipos=null;save();render();mgr.cf="";mgr.msg="Your data was reset.";break;
+    case"dl":{try{const b=new Blob([backupText()],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=backupName();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);mgr.msg="Download started. If nothing was saved, use Copy as text."}catch(x){mgr.msg="Download was blocked here. Use Copy as text."}break}
+    case"copy":copyText(backupText()).then(ok=>{mgr.msg=ok?"Copied. Paste it into Import on the other device.":"Copy was blocked here. Use Download file.";renderMgr(true)});return;
+    case"share":{const f=mgFile();navigator.share({files:[f],title:"IPO tracker backup"}).catch(()=>{});return}
+    case"pick":{const f=$("#mgf");if(f)f.click();return}
+    case"pastego":{const t=$("#mgp");stageImport(t?t.value:"");return}
+    case"imp-cancel":mgr.imp=null;break;
+    case"imp-replace":if(mgr.imp)applyBackup(mgr.imp,"replace");break;
+    case"imp-merge":if(mgr.imp)applyBackup(mgr.imp,"merge");break;
+  }
+  renderMgr(false)}
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="pn"&&mgr.open){S.me.name=t.value.slice(0,40);save();return}if(!mgr.open||mgr.view!=="form"||!t.closest||!t.closest("#mgr"))return;
+  const k={fn:"n",fs:"shares",fb:"buy",fp:"sell",fc:"fees",fd:"date"}[t.id];if(!k)return;mgr.edit[k]=t.value;updFg()});
+document.addEventListener("change",e=>{const t=e.target;if(!mgr.open||!t.closest||!t.closest("#mgr"))return;
+  if(t.id==="fn"&&mgr.view==="form"){mgr.edit.n=t.value;const m=matchIpo(t.value);if(m&&!mgr.edit.buy)mgr.edit.buy=String(m.hi);renderMgr(true)}
+  if(t.id==="fl")mgr.edit.led=t.checked;
+  if(t.id==="mgf"&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>stageImport(String(r.result||""));r.onerror=()=>{mgr.msg="Could not read that file.";renderMgr(true)};r.readAsText(t.files[0])}});
+reconcile();save();applyTheme();render();renderSetup();
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sb")confirmSetup()});
+</script>
+</body>
+</html>
