@@ -1,6 +1,6 @@
 {
- "updated": "17 Dec 2026, 22:34 IST",
- "ts": "2026-12-17T17:04:09Z",
+ "updated": "18 Dec 2026, 02:56 IST",
+ "ts": "2026-12-17T21:26:44Z",
  "ipos": [
   {
    "n": "Atomberg Technologies",
@@ -315,6 +315,58 @@
     "n": null,
     "t": 0.43
    }
+  },
+  {
+   "n": "Anjali Labtech",
+   "t": "Main",
+   "lo": 512.0,
+   "hi": 539.0,
+   "lot": 27,
+   "size": 1100.0,
+   "open": "2026-12-18",
+   "close": "2026-12-22",
+   "allot": "2026-12-23",
+   "list": "2026-12-28",
+   "gmp": 303.0,
+   "hist": [
+    303.0
+   ],
+   "sub": null
+  },
+  {
+   "n": "Apar Advertisers",
+   "t": "SME",
+   "lo": 71.0,
+   "hi": 75.0,
+   "lot": 3200,
+   "size": 18.74,
+   "open": "2026-12-18",
+   "close": "2026-12-22",
+   "allot": "2026-12-23",
+   "list": "2026-12-28",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null,
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "NDR InvIT Trust",
+   "t": "Main",
+   "lo": 144.0,
+   "hi": 145.0,
+   "lot": 103,
+   "size": 750.0,
+   "open": "2026-12-18",
+   "close": "2026-12-22",
+   "allot": "2026-12-28",
+   "list": "2026-12-31",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null
   },
   {
    "n": "Ecofuel Systems",
