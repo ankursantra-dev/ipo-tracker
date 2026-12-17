@@ -1,0 +1,30 @@
+name: Update IPO data
+
+on:
+  schedule:
+    - cron: "*/30 2-17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ipo-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - run: python update_data.py
+      - name: Commit changes
+        run: |
+          git config user.name "ipo-data-bot"
+          git config user.email "ipo-data-bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Update IPO data" && git push)
