@@ -1,0 +1,424 @@
+{
+ "updated": "17 Dec 2026, 16:23 IST",
+ "ts": "2026-12-17T10:53:53Z",
+ "ipos": [
+  {
+   "n": "Atomberg Technologies",
+   "t": "Main",
+   "lo": 120.0,
+   "hi": 127.0,
+   "lot": 118,
+   "size": 1329.26,
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "allot": "2026-12-16",
+   "list": "2026-12-18",
+   "gmp": 49.0,
+   "hist": [
+    49.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 132.57
+   }
+  },
+  {
+   "n": "Govindah Nutrition",
+   "t": "SME",
+   "lo": 169.0,
+   "hi": 178.0,
+   "lot": 1600,
+   "size": 72.08,
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "allot": "2026-12-16",
+   "list": "2026-12-18",
+   "gmp": 1.0,
+   "hist": [
+    1.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 2.24
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Oravel Stays (Oyo)",
+   "t": "Main",
+   "lo": 12.0,
+   "hi": 13.0,
+   "lot": 1153,
+   "size": 3350.0,
+   "open": "2026-12-11",
+   "close": "2026-12-15",
+   "allot": "2026-12-16",
+   "list": "2026-12-18",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 1.89
+   }
+  },
+  {
+   "n": "Alps Digital Devices",
+   "t": "SME",
+   "lo": 112.0,
+   "hi": 118.0,
+   "lot": 2400,
+   "size": 56.75,
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "allot": "2026-12-18",
+   "list": "2026-12-22",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 20.69
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Dasra Healthcare",
+   "t": "SME",
+   "lo": 184.0,
+   "hi": 194.0,
+   "lot": 1200,
+   "size": 72.75,
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "allot": "2026-12-18",
+   "list": "2026-12-22",
+   "gmp": 35.0,
+   "hist": [
+    35.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 2.12
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Meta Tech Ventures",
+   "t": "SME",
+   "lo": 77.0,
+   "hi": 77.0,
+   "lot": 3200,
+   "size": 16.18,
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "allot": "2026-12-18",
+   "list": "2026-12-22",
+   "gmp": 8.0,
+   "hist": [
+    8.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 61.68
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Paptech Corp",
+   "t": "SME",
+   "lo": 95.0,
+   "hi": 100.0,
+   "lot": 2400,
+   "size": 39.96,
+   "open": "2026-12-15",
+   "close": "2026-12-17",
+   "allot": "2026-12-18",
+   "list": "2026-12-22",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 1.18
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Silverton Industries",
+   "t": "Main",
+   "lo": 68.0,
+   "hi": 72.0,
+   "lot": 208,
+   "size": 425.0,
+   "open": "2026-12-16",
+   "close": "2026-12-18",
+   "allot": "2026-12-21",
+   "list": "2026-12-23",
+   "gmp": 6.0,
+   "hist": [
+    6.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 1.93
+   }
+  },
+  {
+   "n": "Svatantra Microfin",
+   "t": "Main",
+   "lo": 104.0,
+   "hi": 110.0,
+   "lot": 136,
+   "size": 2116.21,
+   "open": "2026-12-16",
+   "close": "2026-12-18",
+   "allot": "2026-12-21",
+   "list": "2026-12-23",
+   "gmp": 1.0,
+   "hist": [
+    1.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.48
+   }
+  },
+  {
+   "n": "APPL Containers",
+   "t": "Main",
+   "lo": 774.0,
+   "hi": 819.0,
+   "lot": 18,
+   "size": 306.72,
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "allot": "2026-12-22",
+   "list": "2026-12-24",
+   "gmp": 26.0,
+   "hist": [
+    26.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 3.21
+   }
+  },
+  {
+   "n": "Carlsberg India",
+   "t": "Main",
+   "lo": 404.0,
+   "hi": 425.0,
+   "lot": 35,
+   "size": 3672.8,
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "allot": "2026-12-22",
+   "list": "2026-12-24",
+   "gmp": 90.0,
+   "hist": [
+    90.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.69
+   }
+  },
+  {
+   "n": "Harit Industries",
+   "t": "SME",
+   "lo": 114.0,
+   "hi": 120.0,
+   "lot": 2400,
+   "size": 70.0,
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "allot": "2026-12-22",
+   "list": "2026-12-24",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 1.06
+   },
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Hotel Polo Towers",
+   "t": "Main",
+   "lo": 255.0,
+   "hi": 268.0,
+   "lot": 55,
+   "size": 418.0,
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "allot": "2026-12-22",
+   "list": "2026-12-24",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.05
+   }
+  },
+  {
+   "n": "Ujin Pharma",
+   "t": "Main",
+   "lo": 145.0,
+   "hi": 153.0,
+   "lot": 90,
+   "size": 293.02,
+   "open": "2026-12-17",
+   "close": "2026-12-21",
+   "allot": "2026-12-22",
+   "list": "2026-12-24",
+   "gmp": 5.0,
+   "hist": [
+    5.0
+   ],
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.37
+   }
+  },
+  {
+   "n": "Ecofuel Systems",
+   "t": "SME",
+   "lo": 102.0,
+   "hi": 108.0,
+   "lot": 2400,
+   "size": 64.83,
+   "open": "2026-12-21",
+   "close": "2026-12-23",
+   "allot": "2026-12-24",
+   "list": "2026-12-29",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null,
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Neptune Holidays",
+   "t": "SME",
+   "lo": 68.0,
+   "hi": 72.0,
+   "lot": 3200,
+   "size": 33.18,
+   "open": "2026-12-21",
+   "close": "2026-12-23",
+   "allot": "2026-12-24",
+   "list": "2026-12-29",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null,
+   "note": "SME: lot is the minimum application (2 lots)."
+  },
+  {
+   "n": "Transline Technologies",
+   "t": "Main",
+   "lo": 265.0,
+   "hi": 280.0,
+   "lot": 53,
+   "size": 0,
+   "open": "2026-12-21",
+   "close": "2026-12-23",
+   "allot": "2026-12-24",
+   "list": "2026-12-29",
+   "gmp": 7.0,
+   "hist": [
+    7.0
+   ],
+   "sub": null
+  },
+  {
+   "n": "Krishna Buildspace",
+   "t": "Main",
+   "lo": 129.0,
+   "hi": 136.0,
+   "lot": 110,
+   "size": 134.64,
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "allot": "2026-12-28",
+   "list": "2026-12-30",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null
+  },
+  {
+   "n": "Sagar Defence Engineering",
+   "t": "Main",
+   "lo": 92.0,
+   "hi": 98.0,
+   "lot": 152,
+   "size": 3409.29,
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "allot": "2026-12-28",
+   "list": "2026-12-30",
+   "gmp": 27.0,
+   "hist": [
+    27.0
+   ],
+   "sub": null
+  },
+  {
+   "n": "Supreet Chemicals",
+   "t": "Main",
+   "lo": 134.0,
+   "hi": 142.0,
+   "lot": 105,
+   "size": 400.0,
+   "open": "2026-12-22",
+   "close": "2026-12-24",
+   "allot": "2026-12-28",
+   "list": "2026-12-30",
+   "gmp": 0.0,
+   "hist": [
+    0.0
+   ],
+   "sub": null
+  }
+ ]
+}
