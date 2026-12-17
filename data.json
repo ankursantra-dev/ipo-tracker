@@ -1,6 +1,6 @@
 {
- "updated": "17 Dec 2026, 16:23 IST",
- "ts": "2026-12-17T10:53:53Z",
+ "updated": "17 Dec 2026, 22:34 IST",
+ "ts": "2026-12-17T17:04:09Z",
  "ipos": [
   {
    "n": "Atomberg Technologies",
@@ -88,7 +88,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 20.69
+    "t": 22.0
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -111,7 +111,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 2.12
+    "t": 2.18
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -134,7 +134,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 61.68
+    "t": 64.55
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -157,7 +157,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 1.18
+    "t": 1.19
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -180,7 +180,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 1.93
+    "t": 2.27
    }
   },
   {
@@ -202,7 +202,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.48
+    "t": 0.5
    }
   },
   {
@@ -224,7 +224,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 3.21
+    "t": 3.26
    }
   },
   {
@@ -246,7 +246,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.69
+    "t": 0.8
    }
   },
   {
@@ -268,7 +268,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 1.06
+    "t": 1.32
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -313,7 +313,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.37
+    "t": 0.43
    }
   },
   {
@@ -389,7 +389,7 @@
   {
    "n": "Sagar Defence Engineering",
    "t": "Main",
-   "lo": 92.0,
+   "lo": 93.0,
    "hi": 98.0,
    "lot": 152,
    "size": 3409.29,
