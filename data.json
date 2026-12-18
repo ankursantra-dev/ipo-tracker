@@ -1,6 +1,6 @@
 {
- "updated": "18 Dec 2026, 02:56 IST",
- "ts": "2026-12-17T21:26:44Z",
+ "updated": "18 Dec 2026, 13:15 IST",
+ "ts": "2026-12-18T07:45:45Z",
  "ipos": [
   {
    "n": "Atomberg Technologies",
@@ -22,7 +22,8 @@
     "q": null,
     "n": null,
     "t": 132.57
-   }
+   },
+   "listPrice": 166.0
   },
   {
    "n": "Govindah Nutrition",
@@ -45,7 +46,8 @@
     "n": null,
     "t": 2.24
    },
-   "note": "SME: lot is the minimum application (2 lots)."
+   "note": "SME: lot is the minimum application (2 lots).",
+   "listPrice": 142.4
   },
   {
    "n": "Oravel Stays (Oyo)",
@@ -67,7 +69,8 @@
     "q": null,
     "n": null,
     "t": 1.89
-   }
+   },
+   "listPrice": 13.5
   },
   {
    "n": "Alps Digital Devices",
@@ -180,7 +183,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 2.27
+    "t": 3.6
    }
   },
   {
@@ -202,7 +205,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.5
+    "t": 1.0
    }
   },
   {
@@ -224,7 +227,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 3.26
+    "t": 3.52
    }
   },
   {
@@ -246,7 +249,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.8
+    "t": 1.46
    }
   },
   {
@@ -268,7 +271,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 1.32
+    "t": 1.42
    },
    "note": "SME: lot is the minimum application (2 lots)."
   },
@@ -291,7 +294,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.05
+    "t": 0.08
    }
   },
   {
@@ -313,7 +316,7 @@
     "r": null,
     "q": null,
     "n": null,
-    "t": 0.43
+    "t": 0.54
    }
   },
   {
@@ -331,7 +334,12 @@
    "hist": [
     303.0
    ],
-   "sub": null
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 1.38
+   }
   },
   {
    "n": "Apar Advertisers",
@@ -348,7 +356,12 @@
    "hist": [
     0.0
    ],
-   "sub": null,
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.76
+   },
    "note": "SME: lot is the minimum application (2 lots)."
   },
   {
@@ -366,7 +379,12 @@
    "hist": [
     0.0
    ],
-   "sub": null
+   "sub": {
+    "r": null,
+    "q": null,
+    "n": null,
+    "t": 0.01
+   }
   },
   {
    "n": "Ecofuel Systems",
@@ -403,23 +421,6 @@
    ],
    "sub": null,
    "note": "SME: lot is the minimum application (2 lots)."
-  },
-  {
-   "n": "Transline Technologies",
-   "t": "Main",
-   "lo": 265.0,
-   "hi": 280.0,
-   "lot": 53,
-   "size": 0,
-   "open": "2026-12-21",
-   "close": "2026-12-23",
-   "allot": "2026-12-24",
-   "list": "2026-12-29",
-   "gmp": 7.0,
-   "hist": [
-    7.0
-   ],
-   "sub": null
   },
   {
    "n": "Krishna Buildspace",
@@ -469,6 +470,23 @@
    "gmp": 0.0,
    "hist": [
     0.0
+   ],
+   "sub": null
+  },
+  {
+   "n": "Transline Technologies",
+   "t": "Main",
+   "lo": 265.0,
+   "hi": 280.0,
+   "lot": 53,
+   "size": 0,
+   "open": "2026-12-28",
+   "close": "2026-12-30",
+   "allot": "2026-12-31",
+   "list": "2027-01-02",
+   "gmp": 7.0,
+   "hist": [
+    7.0
    ],
    "sub": null
   }
